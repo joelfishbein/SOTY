@@ -223,6 +223,15 @@ footer{color:var(--mute);font-size:14px}
 td.sc{font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 th.r button{text-align:right}
 </style>
+<style>
+/* Snifter score: glass filled to rating/10 */
+.snif{display:inline-block;position:relative;width:1.05em;height:1.3em;vertical-align:-.28em;margin-right:.3em;color:var(--ink)}
+.snif b{position:absolute;left:0;right:0;top:.05em;height:.95em;border:.11em solid currentColor;border-radius:38% 38% 50% 50% / 25% 25% 75% 75%;overflow:hidden;background:light-dark(#fff,#2a140d)}
+.snif b i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ec9a35,#8a3208)}
+.snif::before{content:"";position:absolute;left:50%;top:.98em;width:.11em;height:.2em;background:currentColor;transform:translateX(-50%)}
+.snif::after{content:"";position:absolute;left:.22em;right:.22em;bottom:0;height:.11em;border-radius:.1em;background:currentColor}
+.award.big .d .snif{color:var(--ink);margin-right:.18em}
+</style>
 <section class="band aw" id="aw" hidden><div class="wrap" id="awin"></div></section>
 
 <main class="band list">
@@ -365,7 +374,7 @@ function render(){
     const ps=people(s);
     const who=ps.length?ps.map(p=>`<button class="link" type="button" data-p="${esc(p)}">${hl(p,rawTerms)}</button>`).join(' &amp; '):'<span class="none">Not recorded</span>';
     const yt=s.youtube_id?'https://www.youtube.com/watch?v='+encodeURIComponent(s.youtube_id):'https://www.youtube.com/results?search_query='+encodeURIComponent(s.track+' '+s.artist);
-    return `<tr><td class="y">${esc(s.year)}</td><td class="t">${hl(s.track,rawTerms)}${s.notes?`<span class="note">${esc(s.notes)}</span>`:''}${tagHtml(s)}</td><td>${s.artist?`<button class="link" type="button" data-a="${esc(s.artist)}">${hl(s.artist,rawTerms)}</button>`:'<span class="none">Unknown</span>'}</td><td>${who}</td><td class="sc">${s.score!=null?s.score.toFixed(1):''}</td><td class="go">${s.youtube_id?`<button class="play" type="button" data-i="${s._i}">Play</button>`:''}<a href="${yt}" target="_blank" rel="noopener">YouTube</a></td></tr>`;
+    return `<tr><td class="y">${esc(s.year)}</td><td class="t">${hl(s.track,rawTerms)}${s.notes?`<span class="note">${esc(s.notes)}</span>`:''}${tagHtml(s)}</td><td>${s.artist?`<button class="link" type="button" data-a="${esc(s.artist)}">${hl(s.artist,rawTerms)}</button>`:'<span class="none">Unknown</span>'}</td><td>${who}</td><td class="sc">${s.score!=null?`<span title="${s.score.toFixed(2)} out of 10">${snif(s.score)}${s.score.toFixed(1)}</span>`:''}</td><td class="go">${s.youtube_id?`<button class="play" type="button" data-i="${s._i}">Play</button>`:''}<a href="${yt}" target="_blank" rel="noopener">YouTube</a></td></tr>`;
   }).join('');
   $('empty').hidden=list.length>0;$('tbl').hidden=list.length==0;
   const bits=[state.year&&`from ${state.year}`,state.picker&&`picked by ${state.picker}`].filter(Boolean).join(', ');
@@ -375,6 +384,7 @@ function render(){
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==state.picker));
   renderAwards();
 }
+const snif=v=>`<span class="snif" aria-hidden="true"><b><i style="height:${Math.max(0,Math.min(100,v*10)).toFixed(0)}%"></i></b></span>`;
 function tagHtml(s){
   const won=awards.filter(a=>a.year==s.year&&a.track==s.track&&a.award!='Runner-up').map(a=>a.award);
   const tied=a=>awards.filter(x=>x.year==s.year&&x.award==a).length>1;
@@ -392,7 +402,7 @@ function renderAwards(){
   const voted=[...new Set(awards.map(a=>a.year))].sort().reverse();
   if(!voted.length||state.q||state.picker){box.hidden=true;return}
   if(!state.year){
-    const rows=voted.flatMap(y=>awards.filter(a=>a.year==y&&a.award=='SOTY of the Year').map(a=>`<div class="yr">${esc(y)}</div><div>${songLine(y,a.track)}</div><div class="sc">${esc(a.detail)}</div>`));
+    const rows=voted.flatMap(y=>awards.filter(a=>a.year==y&&a.award=='SOTY of the Year').map(a=>`<div class="yr">${esc(y)}</div><div>${songLine(y,a.track)}</div><div class="sc">${snif(parseFloat(a.detail))}${esc(a.detail.replace(' average',''))}</div>`));
     inn.innerHTML=`<h2>SOTY of the Year winners</h2><p class="sub">Highest average rating each year. Pick a year above for every award.</p><div class="hof">${rows.join('')}</div>`;
     box.hidden=false;return;
   }
@@ -407,7 +417,7 @@ function renderAwards(){
     const tie=g.length>1&&n!='Runner-up'?`<span class="co">${n=='SOTY of the Year'?'co-winners':g.length+'-way tie'}</span>`:'';
     const rows=!g[0].track?`<div class="wr"><div class="w">${esc(g[0].detail)}</div></div>`:
       g.map((a,i)=>{const [v,u]=stat(a.detail);const show=n=='Runner-up'||i==0;
-        return `<div class="wr"><div class="w">${songLine(a.year,a.track)}</div><div class="d">${show&&v?`${esc(v)}<small>${esc(u)}</small>`:''}</div></div>`;}).join('');
+        return `<div class="wr"><div class="w">${songLine(a.year,a.track)}</div><div class="d">${show&&v?`${u=='average'?snif(parseFloat(v)):''}${esc(v)}<small>${esc(u)}</small>`:''}</div></div>`;}).join('');
     return `<div class="award big${n=='SOTY of the Year'?' first':''}"><div class="k">${esc(label)}${tie}</div>${rows}</div>`;
   }).join('');
   inn.innerHTML=`<h2>${esc(state.year)} awards</h2><p class="sub">From the anonymous vote: totals only. Ties are shown as co-winners.</p><div class="awgrid">${html}</div>`;
