@@ -191,7 +191,7 @@ function render(){
   let list=songs.filter(s=>{
     if(state.year&&s.year!=state.year)return false;
     if(state.picker&&!people(s).includes(state.picker))return false;
-    const hay=fold([s.track,s.artist,s.picked_by,s.year,s.notes,(s.tags||[]).map(t=>t[0]).join(' ')].join(' '));
+    const hay=fold([s.track,s.artist,s.picked_by,s.year,s.notes,awards.filter(a=>a.year==s.year&&a.track==s.track&&a.award!='Runner-up').map(a=>'winner '+a.award).join(' ')].join(' '));
     return terms.every(t=>hay.includes(t));
   });
   const k=state.sort,d=state.dir;
@@ -213,7 +213,7 @@ function render(){
 }
 function tagHtml(s){
   const won=awards.filter(a=>a.year==s.year&&a.track==s.track&&a.award!='Runner-up').map(a=>a.award);
-  const t=won.map(a=>`<span class="tag win">WINNER: ${esc(a)}</span>`).concat((s.tags||[]).map(([l,n])=>`<span class="tag">${esc(l)} - ${n} vote${n==1?'':'s'}</span>`));
+  const t=won.map(a=>`<span class="tag win">WINNER: ${esc(a)}</span>`);
   return t.length?`<div class="tags">${t.join('')}</div>`:'';
 }
 const ORDER=['Song of the Year','Runner-up','Biggest Guitar Jackoff in the Sky','Biggest joke pick','Bravest','Most challenging','This song sucks!','Most ineligible','Damn I miss you Chester'];
