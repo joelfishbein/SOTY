@@ -472,7 +472,8 @@ function credRow(s){
   it('Recorded by',pick('recording engineer')||pick('engineer'));
   it('Mastered by',pick('mastering'));
   for(const k of ['arranger','programming','remixer','conductor'])if(r[k])it(k[0].toUpperCase()+k.slice(1),L(r[k]));
-  const skip=new Set(['producer','mixing','recording engineer','engineer','mastering','arranger','programming','remixer','conductor','performer','performing orchestra','misc']);
+  if(r['samples from artist'])it('Samples',L(r['samples from artist']));
+  const skip=new Set(['producer','mixing','recording engineer','engineer','mastering','arranger','programming','remixer','conductor','performer','performing orchestra','misc','samples from artist','phonographic copyright','copyright','video director','video','photography','design','art direction','artwork','graphic design','liner notes','booking','legal representation','publishing']);
   const mus=Object.keys(r).filter(k=>!skip.has(k)).map(k=>`<span><b>${esc(k)}</b> ${L(r[k])}</span>`);
   if(mus.length)it('Musicians',mus.join(''),'wide mus');
   const alb=c.album?`${esc(c.album)}${c.albumType&&c.albumType!='Album'?' ('+esc(c.albumType.toLowerCase())+')':''}${c.albumDate?', '+esc(c.albumDate.slice(0,4)):''}`:'';
