@@ -108,14 +108,20 @@ footer{color:var(--mute);font-size:14px}
 .aw .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
 .awgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 28px;border-top:2px solid var(--ink)}
 .award{padding:14px 0;border-bottom:1px solid var(--line)}
-.award.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:end;padding:18px 0}
 .award .k{font-size:14px;color:var(--mute);font-weight:600}
 .award .w{font:700 20px/1.2 Archivo,sans-serif;font-stretch:85%;margin-top:2px}
-.award.big .w{font-size:clamp(28px,4vw,40px);font-stretch:75%;line-height:1.05}
 .award .w .link{border-bottom-width:2px}
 .award .by{font-size:14px;color:var(--mute)}
 .award .d{font-size:14px;white-space:nowrap}
-.award.big .d{font:800 clamp(28px,4vw,40px)/1 Archivo,sans-serif;font-stretch:75%;color:var(--cob)}
+.award.big{grid-column:1/-1;padding:22px 0}
+.award.big .k{font-size:15px}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:end;margin-top:8px}
+.award.big .w{font-size:clamp(26px,3.6vw,38px);font-stretch:75%;line-height:1.05}
+.award.first .w{font-size:clamp(32px,5vw,52px)}
+.award.big .d{font:800 clamp(26px,3.6vw,38px)/1 Archivo,sans-serif;font-stretch:75%;color:var(--cob);text-align:right;white-space:nowrap}
+.award.first .d{font-size:clamp(32px,5vw,52px)}
+.award.big .d small{display:block;font:600 13px/1.4 "Instrument Sans",sans-serif;color:var(--mute);margin-top:4px}
+.award.big .by{font-size:15px;margin-top:4px}
 .award .co{font-size:13px;color:var(--mute);font-weight:600;margin-left:4px}
 .hof{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0;border-top:2px solid var(--ink)}
 .hof>div{padding:12px 18px 12px 0;border-bottom:1px solid var(--line)}
@@ -234,14 +240,16 @@ function renderAwards(){
   const ya=awards.filter(a=>a.year==state.year);
   if(!ya.length){box.hidden=true;return}
   const groups=ORDER.filter(n=>ya.some(a=>a.award==n)).concat([...new Set(ya.map(a=>a.award))].filter(n=>!ORDER.includes(n)));
+  const stat=d=>{const m=d.match(/^([\d.]+) (average)$/)||d.match(/^tagged by (\d+ of \d+)$/)||d.match(/^(\d+ of \d+) (votes)$/);
+    return m?[m[1],m[2]||'tagged']:['',''];};
   const html=groups.map(n=>{
     const g=ya.filter(a=>a.award==n);
-    if(n=='Song of the Year'){
-      return g.map(a=>`<div class="award big"><div><div class="k">Song of the Year${g.length>1?'<span class="co">co-winner</span>':''}</div><div class="w">${songLine(a.year,a.track)}</div></div><div class="d">${esc(a.detail.replace(' average',''))}</div></div>`).join('');
-    }
-    if(n=='Runner-up') return `<div class="award"><div class="k">Runners-up</div>${g.map(a=>`<div class="w" style="font-size:17px;margin-top:6px">${songLine(a.year,a.track)}</div><div class="d">${esc(a.detail)}</div>`).join('')}</div>`;
-    if(!g[0].track) return `<div class="award"><div class="k">${esc(n)}</div><div class="w">${esc(g[0].detail)}</div></div>`;
-    return `<div class="award"><div class="k">${esc(n)}${g.length>1?`<span class="co">${g.length}-way tie</span>`:''}</div>${g.map(a=>`<div class="w">${songLine(a.year,a.track)}</div>`).join('')}<div class="d">${esc(g[0].detail)}</div></div>`;
+    const label=n=='Runner-up'?'Runners-up':n;
+    const tie=g.length>1&&n!='Runner-up'?`<span class="co">${n=='Song of the Year'?'co-winners':g.length+'-way tie'}</span>`:'';
+    const rows=!g[0].track?`<div class="wr"><div class="w">${esc(g[0].detail)}</div></div>`:
+      g.map((a,i)=>{const [v,u]=stat(a.detail);const show=n=='Runner-up'||i==0;
+        return `<div class="wr"><div class="w">${songLine(a.year,a.track)}</div><div class="d">${show&&v?`${esc(v)}<small>${esc(u)}</small>`:''}</div></div>`;}).join('');
+    return `<div class="award big${n=='Song of the Year'?' first':''}"><div class="k">${esc(label)}${tie}</div>${rows}</div>`;
   }).join('');
   inn.innerHTML=`<h2>${esc(state.year)} awards</h2><p class="sub">From the anonymous vote: totals only. Ties are shown as co-winners.</p><div class="awgrid">${html}</div>`;
   box.hidden=false;
