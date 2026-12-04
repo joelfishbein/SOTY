@@ -4,7 +4,7 @@
   "deadline_label": "Fri Dec 4, 11:59 PM PT",
   "pickers": {
     "Joel": true,
-    "Joe": false,
+    "Joe": true,
     "Ethan": false,
     "Tim": false,
     "Sam": false,
