@@ -219,7 +219,8 @@ function render(){
 }
 function tagHtml(s){
   const won=awards.filter(a=>a.year==s.year&&a.track==s.track&&a.award!='Runner-up').map(a=>a.award);
-  const t=won.map(a=>`<span class="tag win">WINNER: ${esc(a)}</span>`);
+  const tied=a=>awards.filter(x=>x.year==s.year&&x.award==a).length>1;
+  const t=won.map(a=>`<span class="tag win">WINNER: ${esc(a)}${tied(a)?' (tie)':''}</span>`);
   return t.length?`<div class="tags">${t.join('')}</div>`:'';
 }
 const ORDER=['Song of the Year','Runner-up','Biggest Guitar Jackoff in the Sky','Biggest joke pick','Bravest','Most challenging','This song sucks!','Most ineligible','Damn I miss you Chester'];
