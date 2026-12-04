@@ -23,7 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument S
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td,.stack td.res,.stack td.sc{display:flow-root;border:0;padding:3px 0;padding-inline-start:104px;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:96px;margin-inline-start:-104px;white-space:normal;color:var(--mute);font:500 13px/1.9 'Instrument Sans',sans-serif;text-align:start}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -40,11 +40,20 @@ button,input{font:inherit;color:inherit}
 .tape .lab{flex:1;width:100%;background:#fbfbf7;color:#15183a;border-radius:3px;border-top:10px solid var(--c);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 26px/1 Archivo,sans-serif;font-stretch:70%;letter-spacing:.02em}
 .tape .n{font:600 13px/1 "Instrument Sans",sans-serif;color:#c9cffc;padding-bottom:22px}
 .tape.all .lab{font-size:20px;border-top-color:#fff}
+.tabs{display:flex;gap:6px;margin-top:18px}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;padding:9px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.45);min-height:44px;display:inline-flex;align-items:center}
+.tabs a:hover{border-color:#fff}
+.tabs a[aria-current=page]{background:#fff;color:var(--cob);border-color:#fff}
+body.awards-view .shelf{display:none}
+body.awards-view .top{padding-bottom:clamp(24px,4vw,48px)}
+body.awards-view .ctl,body.awards-view #aw,body.awards-view main.list{display:none}
+body:not(.awards-view) #awpage{display:none}
 </style>
 <header class="band top">
   <div class="wrap">
     <h1>Songs of the Year</h1>
     <p id="sub">Every song from every year, and who picked it.</p>
+    <nav class="tabs" aria-label="Views"><a href="#songs" id="tab-songs">Songs</a><a href="#awards" id="tab-awards">Awards</a></nav>
     <div class="shelf scroll" id="shelf" role="group" aria-label="Filter by year"></div>
   </div>
 </header>
@@ -154,6 +163,36 @@ th.r button{text-align:right}
     <div class="empty" id="empty" hidden>No songs match. <br><button class="btn" type="button" id="reset2">Clear search and filters</button></div>
   </div>
 </main>
+<style>
+#awpage h2{font:800 clamp(28px,4vw,40px)/1.05 Archivo,sans-serif;font-stretch:75%;margin:0 0 6px}
+#awpage .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+#awpage section+section{margin-top:clamp(36px,5vw,64px)}
+.case{border-top:2px solid var(--ink)}
+.person{display:grid;grid-template-columns:minmax(110px,200px) minmax(0,1fr);gap:6px 28px;padding:16px 0;border-bottom:1px solid var(--line)}
+.person .nm{font:800 clamp(26px,3.4vw,36px)/1 Archivo,sans-serif;font-stretch:75%}
+.person .ct{color:var(--mute);font-size:14px;font-weight:600;margin-top:6px}
+.person ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.person li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:baseline}
+.person li .yr{font:700 16px Archivo,sans-serif;font-stretch:80%;color:var(--cob)}
+.person li .aw{font-weight:700}
+.person li .sg{color:var(--mute)}
+.person .none{color:var(--mute);font-style:italic}
+.cat{margin-top:28px}
+.cat h3{font:800 clamp(22px,2.6vw,28px)/1.1 Archivo,sans-serif;font-stretch:80%;margin:0 0 8px}
+@media(min-width:601px){.cat table{table-layout:fixed}.cat th:nth-child(1){width:80px}.cat th:nth-child(2){width:30%}.cat th:nth-child(3){width:25%}.cat th:nth-child(4){width:14%}.cat th:nth-child(5){width:150px}
+.cat table.soty th:nth-child(2){width:20%}.cat table.soty th:nth-child(3){width:16%}.cat table.soty th:nth-child(4){width:10%}.cat table.soty th:nth-child(5){width:130px}}
+.cat th{padding:12px 10px}
+.cat td.res{white-space:nowrap;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.cat td.ru{color:var(--mute);font-size:15px}
+:root[data-theme=dark] .person li .yr{color:#9aa6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .person li .yr{color:#9aa6ff}}
+@media(max-width:600px){.person{grid-template-columns:1fr}.cat td.res{text-align:start}}
+</style>
+<div class="band" id="awpage"><div class="wrap">
+  <section><h2>Trophy case</h2><p class="sub">Awards won by each picker, every year with a vote. Co-wins count, and a double pick counts for both people.</p><div class="case" id="case"></div></section>
+  <section><h2>Every award, year by year</h2><p class="sub">Totals from the anonymous vote. Ties are listed as co-winners.</p><div id="cats"></div></section>
+</div></div>
+
 <footer class="band"><div class="wrap">Song list lives in <code>songs.csv</code>; vote totals in <code>votes.csv</code> and <code>awards.csv</code>. Scores are each song's average 0–10 rating from that year's anonymous vote (voting started in 2024). Only totals are published.</div></footer>
 
 <script>
@@ -257,6 +296,42 @@ function renderAwards(){
 }
 $('aw').addEventListener('click',e=>{const b=e.target.closest('.link');if(!b)return;state.q=b.dataset.q;$('q').value=b.dataset.q;state.year=b.dataset.y;render()});
 
+function awardsPage(){
+  const real=awards.filter(a=>a.track&&a.award!='Runner-up');
+  const tied=a=>awards.filter(x=>x.year==a.year&&x.award==a.award).length>1;
+  const song=a=>songs.find(x=>x.year==a.year&&x.track==a.track);
+  const by={};
+  for(const a of real){const s=song(a);for(const p of (s?people(s):[]))(by[p]=by[p]||[]).push(a)}
+  const names=[...new Set(songs.flatMap(people))].filter(n=>n!='Everyone');
+  const yrs=new Set(awards.map(a=>a.year));
+  const active=names.filter(n=>songs.some(s=>yrs.has(s.year)&&people(s).includes(n)));
+  active.sort((a,b)=>(by[b]||[]).length-(by[a]||[]).length||a.localeCompare(b));
+  $('case').innerHTML=active.map(n=>{const w=(by[n]||[]).sort((a,b)=>b.year-a.year||ORDER.indexOf(a.award)-ORDER.indexOf(b.award));
+    return `<div class="person"><div><div class="nm">${esc(n)}</div><div class="ct">${w.length} award${w.length==1?'':'s'}</div></div>${w.length?`<ul>${w.map(a=>`<li><span class="yr">${esc(a.year)}</span><span><span class="aw">${esc(a.award)}${tied(a)?' (tie)':''}</span> <span class="sg">for</span> <button class="link" type="button" data-q="${esc(a.track)}" data-y="${esc(a.year)}">${esc(a.track)}</button></span></li>`).join('')}</ul>`:'<div class="none">No awards yet</div>'}</div>`}).join('');
+  const cats=ORDER.filter(n=>n!='Runner-up'&&awards.some(a=>a.award==n));
+  const years=[...yrs].sort().reverse();
+  $('cats').innerHTML=cats.map(n=>{
+    const chester=!awards.find(a=>a.award==n).track;
+    const head=chester?'<tr><th>Year</th><th>Answer</th></tr>':`<tr><th>Year</th><th>Winner</th><th>Artist</th><th>Picked by</th><th style="text-align:right">Result</th>${n=='Song of the Year'?'<th>Runners-up</th>':''}</tr>`;
+    const body=years.flatMap(y=>{const g=awards.filter(a=>a.year==y&&a.award==n);
+      if(!g.length)return [];
+      if(chester)return [`<tr><td class="y">${esc(y)}</td><td>${esc(g[0].detail)}</td></tr>`];
+      const ru=n=='Song of the Year'?awards.filter(a=>a.year==y&&a.award=='Runner-up').map(a=>`${esc(a.track)} (${esc(a.detail.replace(' average',''))})`).join(', '):null;
+      return g.map((a,i)=>{const s=song(a);return `<tr><td class="y">${esc(y)}</td><td class="t"><button class="link" type="button" data-q="${esc(a.track)}" data-y="${esc(y)}">${esc(a.track)}</button>${g.length>1?' <span class="note">(tie)</span>':''}</td><td>${esc(s?s.artist:'')}</td><td>${esc(s?people(s).join(' & '):'')}</td><td class="res">${esc(a.detail)}</td>${ru!==null?`<td class="ru">${i==0?ru:''}</td>`:''}</tr>`});
+    }).join('');
+    return `<div class="cat"><h3>${esc(n)}</h3><table class="stack${n=='Song of the Year'?' soty':''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  }).join('');
+}
+function route(){
+  const aw=location.hash=='#awards';
+  document.body.classList.toggle('awards-view',aw);
+  $('tab-awards').toggleAttribute('aria-current',aw);$('tab-songs').toggleAttribute('aria-current',!aw);
+  if(aw)$('tab-awards').setAttribute('aria-current','page');else $('tab-songs').setAttribute('aria-current','page');
+}
+window.addEventListener('hashchange',route);
+$('awpage').addEventListener('click',e=>{const b=e.target.closest('.link');if(!b)return;
+  state.q=b.dataset.q;$('q').value=b.dataset.q;state.year=b.dataset.y;state.picker=null;location.hash='songs';render();window.scrollTo(0,0)});
+
 function reset(){state.q='';state.year=null;state.picker=null;$('q').value='';render();$('q').focus()}
 
 $('q').addEventListener('input',e=>{state.q=e.target.value;render()});
@@ -282,7 +357,7 @@ Promise.all([get('songs.csv'),get('votes.csv',1),get('awards.csv',1)]).then(([t,
   const missing=songs.filter(s=>!s.picked_by).length;
   $('sub').textContent=`${songs.length} songs across ${years.length} years, ${years[0]}–${years[years.length-1]}, and who picked each one.`;
   if(missing)$('note').textContent=`${missing} picks not recorded yet`;
-  shelf();chips();render();
+  shelf();chips();render();awardsPage();route();
 }).catch(()=>{$('count').textContent='Couldn’t load songs.csv. Open this page from its web address (GitHub Pages), not as a file on your computer.'});
 }
 </script>
