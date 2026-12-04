@@ -268,30 +268,15 @@ tr.credrow td{background:var(--row);padding:0 10px 18px;border-bottom:1px solid 
 </main>
 <style>
 .bx{border-top:2px solid var(--ink);position:relative}
-.bxr{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) minmax(150px,200px);gap:0 20px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);cursor:default}
-.bxr:hover{background:var(--row)}
-.bxr .nm{font:800 22px/1.1 Archivo,sans-serif;font-stretch:78%}
-.bxr .nm small{display:block;font:500 13px "Instrument Sans",sans-serif;color:var(--mute)}
-.trk{position:relative;height:30px}
-.trk .g{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
-.trk .wh{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--mute);opacity:.7}
-.trk .box{position:absolute;top:5px;bottom:5px;border-radius:4px;background:var(--cob);min-width:4px}
-.trk .med{position:absolute;top:5px;bottom:5px;width:2px;margin-left:-1px;background:#fff}
-.trk .mn{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
-.bxr .nums{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
-.bxr .nums b{color:var(--ink);font-size:17px}
-.axis{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) minmax(150px,200px);gap:0 20px;margin-top:6px}
-.axis .tk{position:relative;height:18px;font-size:12px;color:var(--mute)}
-.axis .tk span{position:absolute;transform:translateX(-50%)}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 10px;font-size:13px;color:var(--mute)}
-.key span{display:inline-flex;align-items:center;gap:6px}
-.key i{display:inline-block}
-.k-box{width:22px;height:12px;border-radius:3px;background:var(--cob)}
-.k-line{width:22px;height:2px;background:var(--mute)}
-.k-dot{width:11px;height:11px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 1.5px var(--ink)}
-.k-med{width:3px;height:14px;background:var(--cob);box-shadow:inset 0 0 0 1px #fff}
-.tip{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:240px}
-@media(max-width:600px){.bxr{grid-template-columns:72px minmax(0,1fr);padding:8px 12px 8px 0}.axis{padding-right:12px}.bxr .nums{grid-column:1/-1}.axis{grid-template-columns:72px minmax(0,1fr)}.axis>div:last-child{display:none}}
+.rank{border-top:2px solid var(--ink)}
+.rk{display:grid;grid-template-columns:2.2em minmax(90px,140px) minmax(0,1fr) auto;gap:0 16px;align-items:center;min-height:58px;border-bottom:1px solid var(--line)}
+.rk .no{font:800 22px/1 Archivo,sans-serif;font-stretch:78%;color:var(--mute)}
+.rk .nm{font:800 24px/1.1 Archivo,sans-serif;font-stretch:78%}
+.rk .bar{position:relative;height:16px;background:var(--row);border-radius:4px}
+.rk .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#b9541a,var(--cob))}
+.rk .v{font:800 26px/1 Archivo,sans-serif;font-stretch:75%;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.rk .v small{display:block;font:500 12px/1.5 "Instrument Sans",sans-serif;color:var(--mute)}
+@media(max-width:600px){.rk{grid-template-columns:1.6em minmax(0,1fr) auto;padding:8px 0}.rk .bar{grid-column:2/-1;grid-row:2;margin-top:6px}}
 #awpage h2{font:800 clamp(28px,4vw,40px)/1.05 Archivo,sans-serif;font-stretch:75%;margin:0 0 6px}
 #awpage .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
 #awpage section+section{margin-top:clamp(36px,5vw,64px)}
@@ -318,11 +303,9 @@ tr.credrow td{background:var(--row);padding:0 10px 18px;border-bottom:1px solid 
 </style>
 <div class="band" id="awpage"><div class="wrap">
   <section><h2>Trophy case</h2><p class="sub">Awards won by each picker, every year with a vote. Co-wins count, and a double pick counts for both people.</p><div class="case" id="case"></div></section>
-  <section><h2>How each Brandy Boy's picks rate</h2><p class="sub">Every individual 0–10 rating each person's picks received in the anonymous vote. Higher is better.</p>
+  <section><h2>Who picks the best SOTYs</h2><p class="sub">The six Brandy Boys ranked by the average 0–10 rating their picks got in the anonymous vote.</p>
     <div class="chips" id="ps-years" role="group" aria-label="Year"></div>
-    <div class="key" aria-hidden="true"><span><i class="k-box"></i>Middle half of ratings (IQR)</span><span><i class="k-line"></i>Full range</span><span><i class="k-dot"></i>Mean</span><span><i class="k-med"></i>Median</span></div>
-    <div class="bx" id="ps"></div>
-    <div class="tip" id="ps-tip" hidden></div>
+    <div class="rank" id="ps"></div>
   </section>
   <section><h2>Every award, year by year</h2><p class="sub">Totals from the anonymous vote. Ties are listed as co-winners.</p><div id="cats"></div></section>
 </div></div>
@@ -525,25 +508,15 @@ function awardsPage(){
   }).join('');
 }
 let psYear='all',PS=[];
+const BOYS=['Joel','Joe','Ethan','Tim','Sam','Evan'];
 function pickerStats(){
-  const ys=[...new Set(PS.map(r=>r.year))].filter(y=>y!='all').sort();
   if(!PS.length){$('ps').closest('section').hidden=true;return}
+  const ys=[...new Set(PS.map(r=>r.year))].filter(y=>y!='all').sort();
   $('ps-years').innerHTML=['all',...ys].map(y=>`<button class="chip" type="button" data-psy="${esc(y)}" aria-pressed="${psYear==y}">${y=='all'?'All years':esc(y)}</button>`).join('');
-  const rows=PS.filter(r=>r.year==psYear).map(r=>({...r,mean:+r.mean,q1:+r.q1,q3:+r.q3,median:+r.median,min:+r.min,max:+r.max})).sort((a,b)=>b.mean-a.mean);
-  const x=v=>`${(v*10).toFixed(2)}%`;
-  const grid=[0,2,4,6,8,10].map(v=>`<span class="g" style="left:${x(v)}"></span>`).join('');
-  $('ps').innerHTML=rows.map(r=>`<div class="bxr" data-p="${esc(r.picker)}"><div class="nm">${esc(r.picker)}<small>${r.n_songs} song${r.n_songs==1?'':'s'}, ${r.n_ratings} ratings</small></div>
-    <div class="trk">${grid}<span class="wh" style="left:${x(r.min)};width:calc(${x(r.max-r.min)})"></span><span class="box" style="left:${x(r.q1)};width:calc(${x(r.q3-r.q1)})"></span><span class="med" style="left:${x(r.median)}"></span><span class="mn" style="left:${x(r.mean)}"></span></div>
-    <div class="nums">mean <b>${r.mean.toFixed(2)}</b> · IQR ${r.q1.toFixed(1)}–${r.q3.toFixed(1)}</div></div>`).join('')+
-    `<div class="axis"><div></div><div class="tk">${[0,2,4,6,8,10].map(v=>`<span style="left:${x(v)}">${v}</span>`).join('')}</div><div></div></div>`;
+  const rows=PS.filter(r=>r.year==psYear&&BOYS.includes(r.picker)).map(r=>({...r,mean:+r.mean})).sort((a,b)=>b.mean-a.mean);
+  $('ps').innerHTML=rows.map((r,i)=>`<div class="rk"><div class="no">${i+1}</div><div class="nm">${esc(r.picker)}</div><div class="bar" aria-hidden="true"><i style="width:${(r.mean*10).toFixed(1)}%"></i></div><div class="v">${snif(r.mean)}${r.mean.toFixed(2)}<small>${esc(r.n_songs)} songs, ${esc(r.n_ratings)} ratings</small></div></div>`).join('');
 }
 $('ps-years').addEventListener('click',e=>{const b=e.target.closest('[data-psy]');if(!b)return;psYear=b.dataset.psy;pickerStats()});
-$('ps').addEventListener('mousemove',e=>{const row=e.target.closest('.bxr');const tip=$('ps-tip');if(!row){tip.hidden=true;return}
-  const r=PS.find(z=>z.year==psYear&&z.picker==row.dataset.p);if(!r)return;
-  tip.innerHTML=`<b>${esc(r.picker)}</b>${psYear=='all'?'':' · '+esc(psYear)}<br>Mean ${(+r.mean).toFixed(2)} · median ${(+r.median).toFixed(1)}<br>IQR ${(+r.q1).toFixed(1)}–${(+r.q3).toFixed(1)} · range ${esc(r.min)}–${esc(r.max)}<br>${esc(r.n_ratings)} ratings across ${esc(r.n_songs)} songs`;
-  const box=$('ps').getBoundingClientRect();tip.hidden=false;
-  tip.style.left=Math.min(e.clientX-box.left+14,box.width-250)+'px';tip.style.top=(e.clientY-box.top+$('ps').offsetTop+14)+'px'});
-$('ps').addEventListener('mouseleave',()=>{$('ps-tip').hidden=true});
 function route(){
   const aw=location.hash=='#awards';
   document.body.classList.toggle('awards-view',aw);
