@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Songs of the Year</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friends' archive — playful, but the list itself is the point; tidy and fast to search.
+   IDEA: a shelf of mixtapes, one cassette per year; pull a tape to see its tracklist.
+   PICTURE: the row of cassette spines in a cobalt band; each spine is the year filter.
+   COLOUR and TYPE: white ground, cobalt shell #2236c9, signal-yellow highlighter #ffcf1f; Archivo condensed for labels, Instrument Sans for text.
+   LAYOUT: cobalt band (title + tape shelf) full width, then search and picker chips, then the tracklist table. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1238);--ink:light-dark(#15183a,#eef0fb);--mute:light-dark(#5b6082,#a7acd0);--line:light-dark(#e3e5ef,#262c63);--cob:#2236c9;--cob2:#16238f;--hi:#ffcf1f;--row:light-dark(#f4f5fb,#141a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--cob);color:#fff;padding-bottom:0}
+.top h1{font:800 clamp(34px,5.4vw,52px)/1.05 Archivo,sans-serif;font-stretch:75%;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.top p{margin:8px 0 0;color:#d6dbff;max-width:60ch}
+.shelf{display:flex;gap:10px;align-items:flex-end;margin-top:clamp(20px,3vw,36px);padding:16px 2px 0}
+.tape{flex:1 0 58px;max-width:120px;height:190px;border:0;border-radius:6px 6px 0 0;background:var(--cob2);cursor:pointer;padding:10px 8px 0;display:flex;flex-direction:column;align-items:center;gap:8px;transform:translateY(14px);transition:transform .25s ease,background .2s;box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+.tape:hover{transform:translateY(6px)}
+.tape[aria-pressed=true]{transform:translateY(0);background:#0c1566}
+.tape .lab{flex:1;width:100%;background:#fbfbf7;color:#15183a;border-radius:3px;border-top:10px solid var(--c);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 26px/1 Archivo,sans-serif;font-stretch:70%;letter-spacing:.02em}
+.tape .n{font:600 13px/1 "Instrument Sans",sans-serif;color:#c9cffc;padding-bottom:22px}
+.tape.all .lab{font-size:20px;border-top-color:#fff}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <h1>Songs of the Year</h1>
+    <p id="sub">Every song from every year, and who picked it.</p>
+    <div class="shelf scroll" id="shelf" role="group" aria-label="Filter by year"></div>
+  </div>
+</header>
+
+<style>
+.ctl{padding-bottom:12px}
+.search{display:flex;gap:10px;align-items:center}
+.search input{flex:1;height:52px;border:2px solid var(--line);border-radius:10px;padding:0 16px;font-size:18px;background:var(--bg)}
+.search input:focus{border-color:var(--cob);outline:none}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--cob)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.chip small{font-weight:500;color:var(--mute);font-size:13px}
+.chip[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}
+.chip[aria-pressed=true] small{color:#d6dbff}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;margin-top:18px;color:var(--mute);font-size:15px}
+.meta b{color:var(--ink);font-size:17px}
+</style>
+<section class="band ctl">
+  <div class="wrap">
+    <div class="search">
+      <input id="q" type="search" placeholder="Search songs, artists or pickers" aria-label="Search songs, artists or pickers" autocomplete="off">
+      <button class="btn" id="reset" type="button">Clear</button>
+    </div>
+    <div class="chips" id="pickers" role="group" aria-label="Filter by picker"></div>
+    <div class="meta"><span id="count">Loading songs…</span><span id="note"></span></div>
+  </div>
+</section>
+
+<style>
+.list{padding-top:0}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font:700 15px/1.2 Archivo,sans-serif;font-stretch:85%;padding:0;border-bottom:2px solid var(--ink)}
+th button{all:unset;cursor:pointer;display:block;padding:12px 10px;white-space:nowrap;width:100%;box-sizing:border-box}
+th button:focus-visible{outline:3px solid var(--hi)}
+th[aria-sort=ascending] button::after{content:" ▲";font-size:11px}
+th[aria-sort=descending] button::after{content:" ▼";font-size:11px}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:hover{background:var(--row)}
+td.y{font:700 17px/1.3 Archivo,sans-serif;font-stretch:80%;white-space:nowrap;color:var(--cob)}
+:root[data-theme=dark] td.y{color:#9aa6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) td.y{color:#9aa6ff}}
+td.t{font-weight:600}
+.link{all:unset;cursor:pointer;border-bottom:1px dotted var(--mute)}
+.link:hover{border-bottom-color:var(--ink)}
+.link:focus-visible{outline:3px solid var(--hi)}
+.none{color:var(--mute);font-style:italic}
+.note{display:inline-block;margin-left:6px;font-size:13px;color:var(--mute);font-weight:500}
+td.go a{color:var(--mute);font-size:14px;white-space:nowrap}
+td.go a:hover{color:var(--ink)}
+mark{background:var(--hi);color:#15183a;border-radius:2px;padding:0 1px}
+.empty{padding:48px 0;text-align:center;color:var(--mute)}
+.empty button{margin-top:12px}
+footer{color:var(--mute);font-size:14px}
+</style>
+<main class="band list">
+  <div class="wrap">
+    <table class="stack" id="tbl">
+      <thead><tr>
+        <th aria-sort="descending" data-k="year"><button type="button">Year</button></th>
+        <th data-k="track"><button type="button">Song</button></th>
+        <th data-k="artist"><button type="button">Artist</button></th>
+        <th data-k="picked_by"><button type="button">Picked by</button></th>
+        <th><span style="display:block;padding:12px 10px">Listen</span></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No songs match. <br><button class="btn" type="button" id="reset2">Clear search and filters</button></div>
+  </div>
+</main>
+<footer class="band"><div class="wrap">Song list lives in <code>songs.csv</code>. Edit that file to add a year or fix a pick.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const COLORS=['#ffcf1f','#ff6b4a','#6fc3ff','#ff8fc7','#b89cff','#ffffff','#ffa53d','#9fe7ff','#ffd8a8'];
+let songs=[],years=[],state={q:'',year:null,picker:null,sort:'year',dir:-1};
+
+function parseCSV(t){
+  const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==','){row.push(f);f=''}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))out.push(row);row=[]}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);if(row.some(x=>x!==''))out.push(row)}
+  const h=out.shift().map(s=>s.trim());
+  return out.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])));
+}
+const people=s=>s.picked_by?s.picked_by.split(',').map(x=>x.trim()).filter(Boolean):[];
+
+function shelf(){
+  const cnt=y=>songs.filter(s=>s.year==y).length;
+  $('shelf').innerHTML=`<button class="tape all" type="button" data-y="" aria-pressed="${!state.year}" style="--c:#fff"><span class="lab">All</span><span class="n">${songs.length}</span></button>`+
+    years.map((y,i)=>`<button class="tape" type="button" data-y="${esc(y)}" aria-pressed="${state.year==y}" aria-label="${esc(y)}, ${cnt(y)} songs" style="--c:${COLORS[i%COLORS.length]}"><span class="lab">${esc(y)}</span><span class="n">${cnt(y)}</span></button>`).join('');
+}
+function chips(){
+  const c={};songs.forEach(s=>people(s).forEach(p=>c[p]=(c[p]||0)+1));
+  const names=Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b));
+  $('pickers').innerHTML=names.map(n=>`<button class="chip" type="button" data-p="${esc(n)}" aria-pressed="${state.picker==n}">${esc(n)}<small>${c[n]}</small></button>`).join('');
+}
+function hl(text,terms){
+  let h=esc(text);
+  for(const t of terms){if(t.length<2)continue;const re=new RegExp('('+esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(/(<[^>]*>)|([^<]+)/g,(m,tag,txt)=>tag?tag:txt.replace(re,'<mark>$1</mark>'))}
+  return h;
+}
+function render(){
+  const terms=fold(state.q).split(/\s+/).filter(Boolean);
+  let list=songs.filter(s=>{
+    if(state.year&&s.year!=state.year)return false;
+    if(state.picker&&!people(s).includes(state.picker))return false;
+    const hay=fold([s.track,s.artist,s.picked_by,s.year,s.notes].join(' '));
+    return terms.every(t=>hay.includes(t));
+  });
+  const k=state.sort,d=state.dir;
+  list.sort((a,b)=>{const x=fold(a[k]||'~'),y=fold(b[k]||'~');return (x<y?-1:x>y?1:0)*d||a._i-b._i});
+  const rawTerms=state.q.split(/\s+/).filter(Boolean);
+  $('rows').innerHTML=list.map(s=>{
+    const ps=people(s);
+    const who=ps.length?ps.map(p=>`<button class="link" type="button" data-p="${esc(p)}">${hl(p,rawTerms)}</button>`).join(' &amp; '):'<span class="none">Not recorded</span>';
+    const yt='https://www.youtube.com/results?search_query='+encodeURIComponent(s.track+' '+s.artist);
+    return `<tr><td class="y">${esc(s.year)}</td><td class="t">${hl(s.track,rawTerms)}${s.notes?`<span class="note">${esc(s.notes)}</span>`:''}</td><td>${s.artist?`<button class="link" type="button" data-a="${esc(s.artist)}">${hl(s.artist,rawTerms)}</button>`:'<span class="none">Unknown</span>'}</td><td>${who}</td><td class="go"><a href="${yt}" target="_blank" rel="noopener">YouTube</a></td></tr>`;
+  }).join('');
+  $('empty').hidden=list.length>0;$('tbl').hidden=list.length==0;
+  const bits=[state.year&&`from ${state.year}`,state.picker&&`picked by ${state.picker}`].filter(Boolean).join(', ');
+  $('count').innerHTML=`<b>${list.length}</b> of ${songs.length} songs${bits?' '+esc(bits):''}`;
+  document.querySelectorAll('th[data-k]').forEach(th=>th.setAttribute('aria-sort',th.dataset.k==k?(d>0?'ascending':'descending'):'none'));
+  document.querySelectorAll('.tape').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.y||null)==state.year));
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==state.picker));
+}
+function reset(){state.q='';state.year=null;state.picker=null;$('q').value='';render();$('q').focus()}
+
+$('q').addEventListener('input',e=>{state.q=e.target.value;render()});
+$('reset').addEventListener('click',reset);$('reset2').addEventListener('click',reset);
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('.tape');if(!b)return;const y=b.dataset.y||null;state.year=state.year==y?null:y;render()});
+$('pickers').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.picker=state.picker==b.dataset.p?null:b.dataset.p;render()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.link');if(!b)return;
+  if(b.dataset.p){state.picker=state.picker==b.dataset.p?null:b.dataset.p}
+  else if(b.dataset.a){state.q=b.dataset.a;$('q').value=b.dataset.a}
+  render();window.scrollTo({top:$('q').getBoundingClientRect().top+scrollY-20,behavior:'smooth'})});
+document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;
+  if(state.sort==k)state.dir*=-1;else{state.sort=k;state.dir=k=='year'?-1:1}render()});
+document.addEventListener('keydown',e=>{if(e.key=='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
+
+fetch('songs.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
+  songs=parseCSV(t).map((s,i)=>({...s,_i:i}));
+  years=[...new Set(songs.map(s=>s.year))].sort();
+  const missing=songs.filter(s=>!s.picked_by).length;
+  $('sub').textContent=`${songs.length} songs across ${years.length} years, ${years[0]}–${years[years.length-1]}, and who picked each one.`;
+  if(missing)$('note').textContent=`${missing} picks not recorded yet`;
+  shelf();chips();render();
+}).catch(()=>{$('count').textContent='Couldn’t load songs.csv. Open this page from its web address (GitHub Pages), not as a file on your computer.'});
+}
+</script>
+</body>
+</html>
