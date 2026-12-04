@@ -1,0 +1,13 @@
+{
+  "year": "2026",
+  "deadline": "2026-12-04T23:59:00-08:00",
+  "deadline_label": "Fri Dec 4, 11:59 PM PT",
+  "pickers": {
+    "Joel": true,
+    "Joe": false,
+    "Ethan": false,
+    "Tim": false,
+    "Sam": false,
+    "Evan": false
+  }
+}
