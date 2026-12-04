@@ -224,6 +224,47 @@ th.r button{text-align:right}
   <section><h2>Every award, year by year</h2><p class="sub">Totals from the anonymous vote. Ties are listed as co-winners.</p><div id="cats"></div></section>
 </div></div>
 
+<style>
+/* Shuffle player: YouTube embed kept visible at >=200px tall, per YouTube's embed rules */
+.launch{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--cob);color:#fff;font:800 17px/1 Archivo,sans-serif;font-stretch:85%;cursor:pointer;box-shadow:0 6px 20px rgba(10,20,90,.35)}
+.launch:hover{background:#1a2bb0}
+.launch svg{width:22px;height:22px}
+.launch[hidden]{display:none}
+.player{position:fixed;right:16px;bottom:16px;z-index:50;width:min(380px,calc(100vw - 32px));background:var(--bg);border:2px solid var(--ink);border-radius:14px;box-shadow:0 10px 30px rgba(10,20,90,.3);overflow:hidden}
+.player[hidden]{display:none}
+.player .vid{width:100%;height:200px;background:#000}
+.player .vid iframe{width:100%;height:100%;border:0;display:block}
+.player .info{padding:10px 14px 4px}
+.player .np{font-size:12px;color:var(--mute);font-weight:600}
+.player .tt{font:800 20px/1.15 Archivo,sans-serif;font-stretch:80%;margin-top:2px}
+.player .tt .link{border-bottom-width:2px}
+.player .meta2{font-size:14px;color:var(--mute)}
+.player .ctl2{display:flex;gap:8px;align-items:center;padding:8px 14px 12px;flex-wrap:wrap}
+.player .ctl2 button{min-width:44px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;padding:0 10px}
+.player .ctl2 button:hover{border-color:var(--cob)}
+.player select{height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:0 8px;flex:1}
+.player .x{margin-left:auto}
+body.playing{padding-bottom:380px}
+td.go{white-space:nowrap}
+td.go .play{all:unset;cursor:pointer;font-weight:700;color:var(--cob);margin-right:10px;font-size:14px}
+td.go .play:hover{text-decoration:underline}
+td.go .play:focus-visible{outline:3px solid var(--hi)}
+:root[data-theme=dark] td.go .play{color:#9aa6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) td.go .play{color:#9aa6ff}}
+@media(max-width:600px){.player{right:8px;left:8px;bottom:8px;width:auto}.launch{right:12px;bottom:12px}}
+</style>
+<button class="launch" id="launch" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 3l4 4-4 4V8h-2.6l-2.5 3.2-1.3-1.6L13.4 6H17V3zM3 6h4.6l8.8 11H17v-3l4 4-4 4v-3h-2.6L5.6 8H3V6zm0 12v-2h2.6l2.5-3.2 1.3 1.6L7.4 18H3z"/></svg>Shuffle SOTYs</button>
+<div class="player" id="player" hidden role="region" aria-label="SOTY shuffle player">
+  <div class="vid"><div id="ytp"></div></div>
+  <div class="info"><div class="np">Now playing</div><div class="tt" id="pl-tt">Loading…</div><div class="meta2" id="pl-meta"></div></div>
+  <div class="ctl2">
+    <button type="button" id="pl-pause" aria-label="Pause">Pause</button>
+    <button type="button" id="pl-next" aria-label="Next random song">Next</button>
+    <select id="pl-pool" aria-label="Which songs to shuffle"></select>
+    <button type="button" class="x" id="pl-close" aria-label="Stop and close player">✕</button>
+  </div>
+</div>
+
 <footer class="band"><div class="wrap">Song list lives in <code>songs.csv</code>; vote totals in <code>votes.csv</code> and <code>awards.csv</code>. Scores are each song's average 0–10 rating from that year's anonymous vote (voting started in 2023). Only totals are published.</div></footer>
 
 <script>
@@ -276,8 +317,8 @@ function render(){
   $('rows').innerHTML=list.map(s=>{
     const ps=people(s);
     const who=ps.length?ps.map(p=>`<button class="link" type="button" data-p="${esc(p)}">${hl(p,rawTerms)}</button>`).join(' &amp; '):'<span class="none">Not recorded</span>';
-    const yt='https://www.youtube.com/results?search_query='+encodeURIComponent(s.track+' '+s.artist);
-    return `<tr><td class="y">${esc(s.year)}</td><td class="t">${hl(s.track,rawTerms)}${s.notes?`<span class="note">${esc(s.notes)}</span>`:''}${tagHtml(s)}</td><td>${s.artist?`<button class="link" type="button" data-a="${esc(s.artist)}">${hl(s.artist,rawTerms)}</button>`:'<span class="none">Unknown</span>'}</td><td>${who}</td><td class="sc">${s.score!=null?s.score.toFixed(1):''}</td><td class="go"><a href="${yt}" target="_blank" rel="noopener">YouTube</a></td></tr>`;
+    const yt=s.youtube_id?'https://www.youtube.com/watch?v='+encodeURIComponent(s.youtube_id):'https://www.youtube.com/results?search_query='+encodeURIComponent(s.track+' '+s.artist);
+    return `<tr><td class="y">${esc(s.year)}</td><td class="t">${hl(s.track,rawTerms)}${s.notes?`<span class="note">${esc(s.notes)}</span>`:''}${tagHtml(s)}</td><td>${s.artist?`<button class="link" type="button" data-a="${esc(s.artist)}">${hl(s.artist,rawTerms)}</button>`:'<span class="none">Unknown</span>'}</td><td>${who}</td><td class="sc">${s.score!=null?s.score.toFixed(1):''}</td><td class="go">${s.youtube_id?`<button class="play" type="button" data-i="${s._i}">Play</button>`:''}<a href="${yt}" target="_blank" rel="noopener">YouTube</a></td></tr>`;
   }).join('');
   $('empty').hidden=list.length>0;$('tbl').hidden=list.length==0;
   const bits=[state.year&&`from ${state.year}`,state.picker&&`picked by ${state.picker}`].filter(Boolean).join(', ');
@@ -363,6 +404,60 @@ window.addEventListener('hashchange',route);
 $('awpage').addEventListener('click',e=>{const b=e.target.closest('.link');if(!b)return;
   state.q=b.dataset.q;$('q').value=b.dataset.q;state.year=b.dataset.y;state.picker=null;location.hash='songs';render();window.scrollTo(0,0)});
 
+/* ---- shuffle player ---- */
+const PL={yt:null,ready:false,pool:'all',queue:[],cur:null,paused:false,bad:new Set()};
+function poolSongs(){
+  const v=PL.pool;let list=songs.filter(s=>s.youtube_id&&!PL.bad.has(s._i));
+  if(v=='winners')list=list.filter(s=>awards.some(a=>a.year==s.year&&a.track==s.track&&a.award=='Song of the Year'||a.year==s.year&&a.track==s.track&&a.award!='Runner-up'&&a.track));
+  else if(v!='all')list=list.filter(s=>s.year==v);
+  return list;
+}
+function refill(){const l=poolSongs().map(s=>s._i);for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}PL.queue=l.filter(i=>i!==PL.cur)}
+function showNow(s){
+  const who=people(s).join(' & ');
+  $('pl-tt').innerHTML=`<button class="link" type="button" data-q="${esc(s.track)}" data-y="${esc(s.year)}">${esc(s.track)}</button>`;
+  $('pl-meta').textContent=`${s.artist||'Unknown artist'} · ${s.year}${who?' · picked by '+who:''}`;
+}
+function playIdx(i){
+  const s=songs.find(x=>x._i==i);if(!s)return;PL.cur=i;showNow(s);PL.paused=false;$('pl-pause').textContent='Pause';
+  if(PL.ready)PL.yt.loadVideoById(s.youtube_id);else PL.pending=s.youtube_id;
+}
+function next(){if(!PL.queue.length)refill();if(!PL.queue.length){$('pl-tt').textContent='No playable songs here';$('pl-meta').textContent='';return}playIdx(PL.queue.shift())}
+function loadYT(){
+  if(window.YT&&YT.Player){makePlayer();return}
+  window.onYouTubeIframeAPIReady=makePlayer;
+  const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';
+  t.onerror=()=>{$('pl-tt').textContent='YouTube couldn’t load here.';$('pl-meta').textContent='Use the YouTube links in the song list instead.'};
+  document.head.appendChild(t);
+}
+function makePlayer(){
+  if(PL.yt)return;
+  PL.yt=new YT.Player('ytp',{width:'100%',height:'200',playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1},
+    events:{onReady:()=>{PL.ready=true;if(PL.pending){PL.yt.loadVideoById(PL.pending);PL.pending=null}},
+      onStateChange:e=>{if(e.data===0)next();if(e.data===1){PL.paused=false;$('pl-pause').textContent='Pause'}if(e.data===2){PL.paused=true;$('pl-pause').textContent='Play'}},
+      onError:()=>{if(PL.cur!=null)PL.bad.add(PL.cur);next()}}});
+}
+function openPlayer(startIdx){
+  $('player').hidden=false;$('launch').hidden=true;document.body.classList.add('playing');
+  loadYT();if(startIdx!=null){playIdx(startIdx)}else{refill();next()}
+}
+function closePlayer(){
+  if(PL.yt&&PL.ready)PL.yt.stopVideo();
+  $('player').hidden=true;$('launch').hidden=false;document.body.classList.remove('playing');
+}
+function setupPlayer(){
+  const ys=[...new Set(songs.filter(s=>s.youtube_id).map(s=>s.year))].sort().reverse();
+  $('pl-pool').innerHTML=`<option value="all">All years</option><option value="winners">Award winners only</option>`+ys.map(y=>`<option value="${esc(y)}">${esc(y)} only</option>`).join('');
+  $('launch').hidden=false;
+}
+$('launch').addEventListener('click',()=>openPlayer());
+$('pl-next').addEventListener('click',next);
+$('pl-close').addEventListener('click',closePlayer);
+$('pl-pause').addEventListener('click',()=>{if(!PL.ready)return;if(PL.paused){PL.yt.playVideo()}else{PL.yt.pauseVideo()}});
+$('pl-pool').addEventListener('change',e=>{PL.pool=e.target.value;refill();next()});
+$('pl-tt').addEventListener('click',e=>{const b=e.target.closest('.link');if(!b)return;state.q=b.dataset.q;$('q').value=b.dataset.q;state.year=b.dataset.y;state.picker=null;location.hash='songs';render();window.scrollTo(0,0)});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;e.stopPropagation();openPlayer(+b.dataset.i)});
+
 function reset(){state.q='';state.year=null;state.picker=null;$('q').value='';render();$('q').focus()}
 
 $('q').addEventListener('input',e=>{state.q=e.target.value;render()});
@@ -407,7 +502,7 @@ Promise.all([get('songs.csv'),get('votes.csv',1),get('awards.csv',1)]).then(([t,
   const missing=songs.filter(s=>!s.picked_by).length;
   $('sub').textContent=`${songs.length} songs across ${years.length} years, ${years[0]}–${years[years.length-1]}, and who picked each one.`;
   if(missing)$('note').textContent=`${missing} picks not recorded yet`;
-  shelf();chips();render();awardsPage();route();
+  shelf();chips();render();awardsPage();route();setupPlayer();
 }).catch(()=>{$('count').textContent='Couldn’t load songs.csv. Open this page from its web address (GitHub Pages), not as a file on your computer.'});
 }
 </script>
