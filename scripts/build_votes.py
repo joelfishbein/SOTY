@@ -7,13 +7,18 @@ partial re-submissions are dropped), for every question.
 """
 import csv, sys, re, unicodedata, statistics, collections, os
 
+# (column in votes.csv, award name); survey wording varies by year, see LABEL_ALIASES
 LABELS = [('Brave', 'Bravest'), ('Challenging', 'Most challenging'), ('Joke pick', 'Biggest joke pick'),
+          ('Good joke pick', 'Best joke pick'), ('Bad joke pick', 'Worst joke pick'), ('Surprising', 'Most surprising'),
           ('This song sucks!', 'This song sucks!'), ('Ineligible', 'Most ineligible')]
+LABEL_ALIASES = {'Brave choice?': 'Brave', 'Challenging?': 'Challenging', 'Surprising?': 'Surprising',
+                 'Good joke pick?': 'Good joke pick', 'Bad joke pick?': 'Bad joke pick'}
 MIN_TAGS = 2  # a label award needs at least this many tags
 ALIASES = {('2024', 'call'): 'おとずれ'}  # survey title -> songs.csv title, where they differ
 
 def norm(s):
-    s = unicodedata.normalize('NFKC', s).casefold().strip()
+    s = unicodedata.normalize('NFKC', s).casefold().strip().replace('\u2019', "'")
+    s = re.sub(r'\s*[\u2013-]\s*single version$', '', s)
     s = re.sub(r'\s*[\(\[](feat|ft)\.?[^\)\]]*[\)\]]', '', s)
     s = s.replace('[', '(').replace(']', ')').replace('tablet i)', 'tablet 1)')
     return re.sub(r'\s+', ' ', s)
@@ -46,7 +51,9 @@ def build(year, path):
         title = hdr[i].split(' - ')[1]
         v = [float(r[i]) for r in ballots if r[i].strip()]
         li = next(j for j in lab if hdr[j].endswith(' - ' + title))
-        tags = collections.Counter(t.strip() for r in ballots for t in r[li].split(',') if t.strip())
+        tags = collections.Counter(LABEL_ALIASES.get(t.strip(), t.strip()) for r in ballots for t in r[li].split(',') if t.strip())
+        unknown = set(tags) - {l for l, _ in LABELS}
+        if unknown: sys.exit(f'{year}: unknown label(s) {unknown}; add them to LABELS/LABEL_ALIASES')
         out.append({'year': year, 'track': match(title), 'avg_rating': round(statistics.mean(v), 2),
                     'n_ratings': len(v), **{l: tags[l] for l, _ in LABELS}})
     awards = []

@@ -224,7 +224,7 @@ th.r button{text-align:right}
   <section><h2>Every award, year by year</h2><p class="sub">Totals from the anonymous vote. Ties are listed as co-winners.</p><div id="cats"></div></section>
 </div></div>
 
-<footer class="band"><div class="wrap">Song list lives in <code>songs.csv</code>; vote totals in <code>votes.csv</code> and <code>awards.csv</code>. Scores are each song's average 0–10 rating from that year's anonymous vote (voting started in 2024). Only totals are published.</div></footer>
+<footer class="band"><div class="wrap">Song list lives in <code>songs.csv</code>; vote totals in <code>votes.csv</code> and <code>awards.csv</code>. Scores are each song's average 0–10 rating from that year's anonymous vote (voting started in 2023). Only totals are published.</div></footer>
 
 <script>
 {
@@ -293,7 +293,7 @@ function tagHtml(s){
   const t=won.map(a=>`<span class="tag win">WINNER: ${esc(a)}${tied(a)?' (tie)':''}</span>`);
   return t.length?`<div class="tags">${t.join('')}</div>`:'';
 }
-const ORDER=['Song of the Year','Runner-up','Biggest Guitar Jackoff in the Sky','Biggest joke pick','Bravest','Most challenging','This song sucks!','Most ineligible','Damn I miss you Chester'];
+const ORDER=['Song of the Year','Runner-up','Biggest Guitar Jackoff in the Sky','Biggest joke pick','Best joke pick','Worst joke pick','Bravest','Most challenging','Most surprising','This song sucks!','Most ineligible','Damn I miss you Chester'];
 function songLine(y,track){
   const s=songs.find(x=>x.year==y&&x.track==track);
   const who=s&&people(s).length?people(s).join(' & '):'';
