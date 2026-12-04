@@ -3,7 +3,16 @@
 A searchable list of every SOTY pick since 2017.
 
 - `index.html` is the site.
-- `songs.csv` is the data: one row per song (`year, track, artist, picked_by, notes`). Edit this file to add a new year or fix a pick. For a double pick, list both names separated by a comma, e.g. `"Sam, Ethan"`.
+- `songs.csv` is the song list: one row per song (`year, track, artist, picked_by, notes`). Edit this file to add a new year or fix a pick. For a double pick, list both names separated by a comma, e.g. `"Sam, Ethan"`.
+- `votes.csv` and `awards.csv` hold vote **totals only** (average rating, label counts, winners; ties are co-winners).
+
+## Adding a year's vote results
+
+Export the Qualtrics survey as CSV (keep it out of this repo: it contains IP addresses and locations), then run:
+
+    python scripts/build_votes.py 2026 /path/to/SOTY_2026_export.csv
+
+That rewrites the 2026 rows of `votes.csv` and `awards.csv`. Commit those two files.
 
 ## Putting it on GitHub Pages
 
