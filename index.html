@@ -415,8 +415,48 @@ function render(){
   renderAwards();
 }
 const snif=v=>`<span class="snif" aria-hidden="true"><b><i style="height:${Math.max(0,Math.min(100,v*10)).toFixed(0)}%"></i></b></span>`;
+/* ---- live credits from MusicBrainz (by stored recording id), cached per browser ---- */
+const MB='https://musicbrainz.org/ws/2/';let mbLast=0;const mbSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function mbGet(path){for(let k=0;k<5;k++){const w=1100-(Date.now()-mbLast);if(w>0)await mbSleep(w);mbLast=Date.now();
+  const r=await fetch(MB+path,{headers:{Accept:'application/json'}});if(r.ok)return r.json();if(r.status==503){await mbSleep(1500*(k+1));continue}throw new Error('MusicBrainz '+r.status)}throw new Error('MusicBrainz is busy')}
+const CK=s=>'soty-cred-v1:'+s.mb_recording;
+function cacheGet(s){try{const v=JSON.parse(localStorage.getItem(CK(s)));if(v&&Date.now()-v.t<30*864e5)return v.c}catch(e){}return null}
+function cachePut(s,c){try{localStorage.setItem(CK(s),JSON.stringify({t:Date.now(),c}))}catch(e){}}
+const BADSEC=['Compilation','DJ-mix','Live','Mixtape/Street','Remix'];
+async function loadCredits(s){
+  const add=(o,k,n)=>{if(!n)return;(o[k]=o[k]||[]);if(!o[k].includes(n))o[k].push(n)};
+  const d=await mbGet('recording/'+encodeURIComponent(s.mb_recording)+'?fmt=json&inc=artist-credits+releases+release-groups+artist-rels+work-rels+work-level-rels');
+  const roles={},writers={};
+  for(const r of d.relations||[]){
+    if(r['target-type']=='artist'){const n=r.artist&&r.artist.name;let role=r.type;
+      if(r.type=='instrument')role=(r.attributes||[]).filter(x=>!['additional','guest','solo'].includes(x)).join(', ')||'instruments';
+      else if(r.type=='vocal')role=(r.attributes||[]).filter(x=>!['additional','guest'].includes(x)).join(', ')||'vocals';
+      else if(r.type=='recording')role='recording engineer';else if(r.type=='mix')role='mixing';
+      role=role.replace('drums (drum set)','drums');add(roles,role,n)}
+    if(r['target-type']=='work')for(const w of (r.work&&r.work.relations)||[])if(w['target-type']=='artist'&&['composer','lyricist','writer'].includes(w.type))add(writers,w.type,w.artist.name);
+  }
+  const goodRel=x=>{const g=x['release-group']||{};return x.status!='Bootleg'&&!(g['secondary-types']||[]).some(t=>BADSEC.includes(t))};
+  const all=(d.releases||[]).filter(x=>x.status!='Bootleg'),rels=all.filter(goodRel),dt=x=>x.date||'9999',pt=x=>(x['release-group']||{})['primary-type'];
+  const by=k=>rels.filter(x=>pt(x)==k).sort((x,y)=>dt(x).localeCompare(dt(y)));
+  const rel=by('Album')[0]||by('EP')[0]||by('Single')[0]||rels.slice().sort((x,y)=>dt(x).localeCompare(dt(y)))[0]||null;
+  const firsts=(rels.length?rels:all).slice().sort((x,y)=>dt(x).localeCompare(dt(y)));
+  let label=[],albumRoles={};
+  if(rel){const rd=await mbGet('release/'+rel.id+'?fmt=json&inc=labels+artist-rels');
+    label=[...new Set((rd['label-info']||[]).map(l=>l.label&&l.label.name).filter(Boolean))].filter(x=>x!='[no label]');
+    for(const r of rd.relations||[])if(r['target-type']=='artist'&&['producer','mix','mastering','recording','engineer'].includes(r.type))add(albumRoles,{mix:'mixing',recording:'recording engineer'}[r.type]||r.type,r.artist&&r.artist.name)}
+  return {mb:d.id,credit:(d['artist-credit']||[]).map(x=>x.name+(x.joinphrase||'')).join(''),released:(firsts[0]&&firsts[0].date)||'',album:rel?rel.title:'',albumType:rel?pt(rel)||'':'',albumDate:rel?rel.date||'':'',label,writers,roles,albumRoles};
+}
+const credBusy=new Set();
+function wantCredits(s){
+  const c=cacheGet(s);if(c){credits[s.mb_recording]=c;return}
+  if(credBusy.has(s._i))return;credBusy.add(s._i);
+  loadCredits(s).then(c=>{credits[s.mb_recording]=c;cachePut(s,c)}).catch(e=>{credits[s.mb_recording]={err:String(e.message||e)}}).finally(()=>{credBusy.delete(s._i);if(state.open===s._i)render()});
+}
 function credRow(s){
-  const c=credits[s.year+'|'+s.track];
+  if(s.mb_recording&&!credits[s.mb_recording])wantCredits(s);
+  const c=s.mb_recording?credits[s.mb_recording]:null;
+  if(s.mb_recording&&!c)return `<tr class="credrow"><td colspan="6"><dl class="credits"><div class="wide"><dt>Credits</dt><dd>Pouring the credits from MusicBrainz…</dd></div></dl></td></tr>`;
+  if(c&&c.err)return `<tr class="credrow"><td colspan="6"><dl class="credits"><div class="wide"><dt>Credits</dt><dd>Couldn’t reach MusicBrainz (${esc(c.err)}). Close and reopen to try again.</dd></div></dl></td></tr>`;
   const L=a=>a.map(esc).join(', ');
   const mbSearch='https://musicbrainz.org/search?type=recording&query='+encodeURIComponent(s.track+' '+s.artist);
   if(!c)return `<tr class="credrow"><td colspan="6"><dl class="credits"><div class="wide"><dt>Credits</dt><dd>No credits found for this one yet.</dd></div><div class="src"><a href="${mbSearch}" target="_blank" rel="noopener">Search MusicBrainz</a></div></dl></td></tr>`;
@@ -579,7 +619,7 @@ $('pl-close').addEventListener('click',closePlayer);
 $('pl-pause').addEventListener('click',()=>{if(!PL.ready)return;if(PL.paused){PL.yt.playVideo()}else{PL.yt.pauseVideo()}});
 $('pl-pool').addEventListener('change',e=>{PL.pool=e.target.value;refill();next()});
 $('pl-tt').addEventListener('click',e=>{const b=e.target.closest('.link');if(!b)return;state.q=b.dataset.q;$('q').value=b.dataset.q;state.year=b.dataset.y;state.picker=null;location.hash='songs';render();window.scrollTo(0,0)});
-$('rows').addEventListener('click',e=>{const b=e.target.closest('.cr');if(!b)return;const i=+b.dataset.c;state.open=state.open===i?null:i;render();const nb=document.querySelector(`.cr[data-c="${i}"]`);if(nb)nb.focus({preventScroll:true})});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.cr');if(!b)return;const i=+b.dataset.c;{const so=songs.find(x=>x._i==i);if(so&&so.mb_recording&&credits[so.mb_recording]&&credits[so.mb_recording].err)delete credits[so.mb_recording]}state.open=state.open===i?null:i;render();const nb=document.querySelector(`.cr[data-c="${i}"]`);if(nb)nb.focus({preventScroll:true})});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;e.stopPropagation();openPlayer(+b.dataset.i)});
 
 function reset(){state.q='';state.year=null;state.picker=null;$('q').value='';render();$('q').focus()}
@@ -617,9 +657,8 @@ get('banner.json',1).then(t=>{
   };
   tick();if(!all){const timer=setInterval(tick,1000)}
 });
-Promise.all([get('songs.csv'),get('votes.csv',1),get('awards.csv',1),get('credits.json',1),get('picker_stats.csv',1)]).then(([t,vt,at,ct,pt])=>{
+Promise.all([get('songs.csv'),get('votes.csv',1),get('awards.csv',1),get('picker_stats.csv',1)]).then(([t,vt,at,pt])=>{
   PS=pt?parseCSV(pt):[];
-  try{credits=ct?JSON.parse(ct):{}}catch(e){credits={}}
   songs=parseCSV(t).map((s,i)=>({...s,_i:i}));
   const votes=vt?parseCSV(vt):[];awards=at?parseCSV(at):[];
   for(const v of votes){const s=songs.find(x=>x.year==v.year&&x.track==v.track);if(!s)continue;

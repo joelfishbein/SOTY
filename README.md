@@ -3,7 +3,7 @@
 A searchable list of every SOTY pick since 2017.
 
 - `index.html` is the site.
-- `songs.csv` is the song list: one row per song (`year, track, artist, picked_by, notes`). Edit this file to add a new year or fix a pick. For a double pick, list both names separated by a comma, e.g. `"Sam, Ethan"`.
+- `songs.csv` is the song list (also holds each song's `youtube_id` for the Brandy Media Player and `mb_recording`, its MusicBrainz ID, which the Credits drawer looks up live): one row per song (`year, track, artist, picked_by, notes`). Edit this file to add a new year or fix a pick. For a double pick, list both names separated by a comma, e.g. `"Sam, Ethan"`.
 - `votes.csv` and `awards.csv` hold vote **totals only** (average rating, label counts, winners; ties are co-winners).
 
 ## The picks-due banner
