@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Songs of the Year</title>
+<title>Brandy Boys SOTY</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a friends' archive — playful, but the list itself is the point; tidy and fast to search.
-   IDEA: a shelf of mixtapes, one cassette per year; pull a tape to see its tracklist.
+   IDEA: a brandy cabinet of mixtapes, one cassette per year; pull a tape to see its tracklist.
    PICTURE: the row of cassette spines in a cobalt band; each spine is the year filter.
-   COLOUR and TYPE: white ground, cobalt shell #2236c9, signal-yellow highlighter #ffcf1f; Archivo condensed for labels, Instrument Sans for text.
+   COLOUR and TYPE: white ground, brandy mahogany #6e1f0c, amber highlighter #ffc04d; Archivo condensed for labels, Instrument Sans for text.
    LAYOUT: cobalt band (title + tape shelf) full width, then search and picker chips, then the tracklist table. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1238);--ink:light-dark(#15183a,#eef0fb);--mute:light-dark(#5b6082,#a7acd0);--line:light-dark(#e3e5ef,#262c63);--cob:#2236c9;--cob2:#16238f;--hi:#ffcf1f;--row:light-dark(#f4f5fb,#141a4a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c0d08);--ink:light-dark(#2a130b,#f6ece4);--mute:light-dark(#76584b,#c4a898);--line:light-dark(#efe4dd,#43231a);--cob:#6e1f0c;--cob2:#4a1307;--hi:#ffc04d;--row:light-dark(#fbf5f1,#2a140d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -50,11 +50,58 @@ button,input{font:inherit;color:inherit}
 .alarm.late{animation-duration:.8s}
 .alarm.late .hl{animation:shake .5s ease-in-out infinite}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px) rotate(-1deg)}75%{transform:translateX(5px) rotate(1deg)}}
+.pour{position:absolute;top:50%;width:180px;height:226px;transform:translateY(-50%);left:max(2vw,12px);pointer-events:none}
+.pour.flip{left:auto;right:max(2vw,12px);transform:translateY(-50%) scaleX(-1)}
+.pour .bottle{transform-box:view-box;transform-origin:92px 56px;animation:tilt 4s ease-in-out infinite}
+.pour .stream{stroke-dasharray:10 7;animation:flow .5s linear infinite,stream 4s ease-in-out infinite}
+.pour .fill{transform-box:fill-box;transform-origin:50% 100%;animation:fill 4s ease-in-out infinite}
+@keyframes tilt{0%,100%{transform:rotate(-14deg)}20%,75%{transform:rotate(0)}}
+@keyframes flow{to{stroke-dashoffset:-17}}
+@keyframes stream{0%,15%{opacity:0}22%,72%{opacity:1}80%,100%{opacity:0}}
+@keyframes fill{0%,18%{transform:scaleY(.08)}75%,100%{transform:scaleY(.62)}}
+@media(min-width:900px){.alarm{padding-inline:210px}}
+@media(max-width:899px){.pour{display:none}}
 .alarm.done{animation:none;background:#0a9d3a;color:#fff}.alarm.done::before,.alarm.done::after{display:none}
 .alarm.done .p{border-color:#fff}
 </style>
 <div class="alarm" id="alarm" hidden role="region" aria-label="Picks deadline">
-  <div class="hl" id="al-hl">Submit your picks</div>
+  <svg class="pour" viewBox="-24 -44 194 244" aria-hidden="true">
+    <defs><clipPath id="bowlL"><path d="M70 112 Q62 170 105 171 Q148 170 140 112 Z"/></clipPath>
+    <linearGradient id="ambL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e08a2c"/><stop offset="1" stop-color="#8a3208"/></linearGradient></defs>
+    <g class="bottle"><g transform="translate(92 56) rotate(128) translate(0 30)">
+      <path d="M-20 70 L-20 16 Q-20 4 -8 -4 L-7 -30 L7 -30 L8 -4 Q20 4 20 16 L20 70 Q20 76 14 76 L-14 76 Q-20 76 -20 70 Z" fill="url(#ambL)" stroke="#111" stroke-width="3.5"/>
+      <rect x="-9" y="-38" width="18" height="10" rx="2" fill="#2a130b" stroke="#111" stroke-width="3"/>
+      <rect x="-15" y="26" width="30" height="30" rx="3" fill="#fbf3e6" stroke="#111" stroke-width="2.5"/>
+      <text x="0" y="38" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="8" fill="#6e1f0c">BRANDY</text>
+      <text x="0" y="50" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="9" fill="#2a130b">XO</text>
+      <path d="M-13 10 L-13 66" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    </g></g>
+    <path class="stream" d="M93 58 C98 80 104 98 105 160" fill="none" stroke="#c8641a" stroke-width="5" stroke-linecap="round"/>
+    <g clip-path="url(#bowlL)"><rect class="fill" x="60" y="112" width="90" height="60" fill="url(#ambL)"/></g>
+    <path d="M70 112 Q62 170 105 171 Q148 170 140 112" fill="rgba(255,255,255,.35)" stroke="#111" stroke-width="3.5"/>
+    <ellipse cx="105" cy="112" rx="35" ry="5" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M105 171 L105 188" stroke="#111" stroke-width="4"/><ellipse cx="105" cy="190" rx="20" ry="4" fill="#fff" stroke="#111" stroke-width="3"/>
+    <path d="M78 124 Q75 148 86 160" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+  </svg>
+  <svg class="pour flip" viewBox="-24 -44 194 244" aria-hidden="true">
+    <defs><clipPath id="bowlR"><path d="M70 112 Q62 170 105 171 Q148 170 140 112 Z"/></clipPath>
+    <linearGradient id="ambR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e08a2c"/><stop offset="1" stop-color="#8a3208"/></linearGradient></defs>
+    <g class="bottle"><g transform="translate(92 56) rotate(128) translate(0 30)">
+      <path d="M-20 70 L-20 16 Q-20 4 -8 -4 L-7 -30 L7 -30 L8 -4 Q20 4 20 16 L20 70 Q20 76 14 76 L-14 76 Q-20 76 -20 70 Z" fill="url(#ambR)" stroke="#111" stroke-width="3.5"/>
+      <rect x="-9" y="-38" width="18" height="10" rx="2" fill="#2a130b" stroke="#111" stroke-width="3"/>
+      <rect x="-15" y="26" width="30" height="30" rx="3" fill="#fbf3e6" stroke="#111" stroke-width="2.5"/>
+      <text transform="scale(-1,1)" x="0" y="38" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="8" fill="#6e1f0c">BRANDY</text>
+      <text transform="scale(-1,1)" x="0" y="50" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="9" fill="#2a130b">XO</text>
+      <path d="M-13 10 L-13 66" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    </g></g>
+    <path class="stream" d="M93 58 C98 80 104 98 105 160" fill="none" stroke="#c8641a" stroke-width="5" stroke-linecap="round"/>
+    <g clip-path="url(#bowlR)"><rect class="fill" x="60" y="112" width="90" height="60" fill="url(#ambR)"/></g>
+    <path d="M70 112 Q62 170 105 171 Q148 170 140 112" fill="rgba(255,255,255,.35)" stroke="#111" stroke-width="3.5"/>
+    <ellipse cx="105" cy="112" rx="35" ry="5" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M105 171 L105 188" stroke="#111" stroke-width="4"/><ellipse cx="105" cy="190" rx="20" ry="4" fill="#fff" stroke="#111" stroke-width="3"/>
+    <path d="M78 124 Q75 148 86 160" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+  </svg>
+  <div class="hl" id="al-hl">Submit your SOTYs</div>
   <div class="clock" id="al-clock" aria-live="off"></div>
   <div class="due" id="al-due"></div>
   <div class="who" id="al-who"></div>
@@ -63,13 +110,13 @@ button,input{font:inherit;color:inherit}
 <style>
 .top{background:var(--cob);color:#fff;padding-bottom:0}
 .top h1{font:800 clamp(34px,5.4vw,52px)/1.05 Archivo,sans-serif;font-stretch:75%;margin:0;text-wrap:balance;letter-spacing:-.01em}
-.top p{margin:8px 0 0;color:#d6dbff;max-width:60ch}
+.top p{margin:8px 0 0;color:#f3d3bd;max-width:60ch}
 .shelf{display:flex;gap:10px;align-items:flex-end;margin-top:clamp(20px,3vw,36px);padding:16px 2px 0}
 .tape{flex:1 0 58px;max-width:120px;height:190px;border:0;border-radius:6px 6px 0 0;background:var(--cob2);cursor:pointer;padding:10px 8px 0;display:flex;flex-direction:column;align-items:center;gap:8px;transform:translateY(14px);transition:transform .25s ease,background .2s;box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
 .tape:hover{transform:translateY(6px)}
-.tape[aria-pressed=true]{transform:translateY(0);background:#0c1566}
-.tape .lab{flex:1;width:100%;background:#fbfbf7;color:#15183a;border-radius:3px;border-top:10px solid var(--c);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 26px/1 Archivo,sans-serif;font-stretch:70%;letter-spacing:.02em}
-.tape .n{font:600 13px/1 "Instrument Sans",sans-serif;color:#c9cffc;padding-bottom:22px}
+.tape[aria-pressed=true]{transform:translateY(0);background:#2e0a03}
+.tape .lab{flex:1;width:100%;background:#fbfbf7;color:#2a130b;border-radius:3px;border-top:10px solid var(--c);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 26px/1 Archivo,sans-serif;font-stretch:70%;letter-spacing:.02em}
+.tape .n{font:600 13px/1 "Instrument Sans",sans-serif;color:#e7b99a;padding-bottom:22px}
 .tape.all .lab{font-size:20px;border-top-color:#fff}
 .tabs{display:flex;gap:6px;margin-top:18px}
 .tabs a{color:#fff;text-decoration:none;font-weight:600;padding:9px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.45);min-height:44px;display:inline-flex;align-items:center}
@@ -82,8 +129,8 @@ body:not(.awards-view) #awpage{display:none}
 </style>
 <header class="band top">
   <div class="wrap">
-    <h1>Songs of the Year</h1>
-    <p id="sub">Every song from every year, and who picked it.</p>
+    <h1>Brandy Boys SOTY</h1>
+    <p id="sub">Every SOTY the Brandy Boys have picked.</p>
     <nav class="tabs" aria-label="Views"><a href="#songs" id="tab-songs">Songs</a><a href="#awards" id="tab-awards">Awards</a></nav>
     <div class="shelf scroll" id="shelf" role="group" aria-label="Filter by year"></div>
   </div>
@@ -100,7 +147,7 @@ body:not(.awards-view) #awpage{display:none}
 .chip{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px}
 .chip small{font-weight:500;color:var(--mute);font-size:13px}
 .chip[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}
-.chip[aria-pressed=true] small{color:#d6dbff}
+.chip[aria-pressed=true] small{color:#f3d3bd}
 .meta{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;margin-top:18px;color:var(--mute);font-size:15px}
 .meta b{color:var(--ink);font-size:17px}
 </style>
@@ -126,8 +173,8 @@ th[aria-sort=descending] button::after{content:" ▼";font-size:11px}
 td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tbody tr:hover{background:var(--row)}
 td.y{font:700 17px/1.3 Archivo,sans-serif;font-stretch:80%;white-space:nowrap;color:var(--cob)}
-:root[data-theme=dark] td.y{color:#9aa6ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) td.y{color:#9aa6ff}}
+:root[data-theme=dark] td.y{color:#f2a65a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) td.y{color:#f2a65a}}
 td.t{font-weight:600}
 .link{all:unset;cursor:pointer;border-bottom:1px dotted var(--mute)}
 .link:hover{border-bottom-color:var(--ink)}
@@ -136,7 +183,7 @@ td.t{font-weight:600}
 .note{display:inline-block;margin-left:6px;font-size:13px;color:var(--mute);font-weight:500}
 td.go a{color:var(--mute);font-size:14px;white-space:nowrap}
 td.go a:hover{color:var(--ink)}
-mark{background:var(--hi);color:#15183a;border-radius:2px;padding:0 1px}
+mark{background:var(--hi);color:#2a130b;border-radius:2px;padding:0 1px}
 .empty{padding:48px 0;text-align:center;color:var(--mute)}
 .empty button{margin-top:12px}
 footer{color:var(--mute);font-size:14px}
@@ -168,11 +215,11 @@ footer{color:var(--mute);font-size:14px}
 .hof .yr{font:700 20px/1.3 Archivo,sans-serif;font-stretch:80%}
 .hof .sc{font-weight:600;white-space:nowrap;text-align:right;padding-right:0}
 .hof .link{font:700 20px/1.2 Archivo,sans-serif;font-stretch:85%}
-:root[data-theme=dark] .award.big .d{color:#9aa6ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .award.big .d{color:#9aa6ff}}
+:root[data-theme=dark] .award.big .d{color:#f2a65a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .award.big .d{color:#f2a65a}}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .tag{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--row);color:var(--mute);white-space:nowrap}
-.tag.win{background:var(--hi);color:#15183a}
+.tag.win{background:var(--hi);color:#2a130b}
 td.sc{font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 th.r button{text-align:right}
 </style>
@@ -215,8 +262,8 @@ th.r button{text-align:right}
 .cat th{padding:12px 10px}
 .cat td.res{white-space:nowrap;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .cat td.ru{color:var(--mute);font-size:15px}
-:root[data-theme=dark] .person li .yr{color:#9aa6ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .person li .yr{color:#9aa6ff}}
+:root[data-theme=dark] .person li .yr{color:#f2a65a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .person li .yr{color:#f2a65a}}
 @media(max-width:600px){.person{grid-template-columns:1fr}.cat td.res{text-align:start}}
 </style>
 <div class="band" id="awpage"><div class="wrap">
@@ -226,11 +273,11 @@ th.r button{text-align:right}
 
 <style>
 /* Shuffle player: YouTube embed kept visible at >=200px tall, per YouTube's embed rules */
-.launch{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--cob);color:#fff;font:800 17px/1 Archivo,sans-serif;font-stretch:85%;cursor:pointer;box-shadow:0 6px 20px rgba(10,20,90,.35)}
-.launch:hover{background:#1a2bb0}
+.launch{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--cob);color:#fff;font:800 17px/1 Archivo,sans-serif;font-stretch:85%;cursor:pointer;box-shadow:0 6px 20px rgba(60,15,5,.35)}
+.launch:hover{background:#571708}
 .launch svg{width:22px;height:22px}
 .launch[hidden]{display:none}
-.player{position:fixed;right:16px;bottom:16px;z-index:50;width:min(380px,calc(100vw - 32px));background:var(--bg);border:2px solid var(--ink);border-radius:14px;box-shadow:0 10px 30px rgba(10,20,90,.3);overflow:hidden}
+.player{position:fixed;right:16px;bottom:16px;z-index:50;width:min(380px,calc(100vw - 32px));background:var(--bg);border:2px solid var(--ink);border-radius:14px;box-shadow:0 10px 30px rgba(60,15,5,.3);overflow:hidden}
 .player[hidden]{display:none}
 .player .vid{width:100%;height:200px;background:#000}
 .player .vid iframe{width:100%;height:100%;border:0;display:block}
@@ -249,14 +296,14 @@ td.go{white-space:nowrap}
 td.go .play{all:unset;cursor:pointer;font-weight:700;color:var(--cob);margin-right:10px;font-size:14px}
 td.go .play:hover{text-decoration:underline}
 td.go .play:focus-visible{outline:3px solid var(--hi)}
-:root[data-theme=dark] td.go .play{color:#9aa6ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) td.go .play{color:#9aa6ff}}
+:root[data-theme=dark] td.go .play{color:#f2a65a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) td.go .play{color:#f2a65a}}
 @media(max-width:600px){.player{right:8px;left:8px;bottom:8px;width:auto}.launch{right:12px;bottom:12px}}
 </style>
-<button class="launch" id="launch" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 3l4 4-4 4V8h-2.6l-2.5 3.2-1.3-1.6L13.4 6H17V3zM3 6h4.6l8.8 11H17v-3l4 4-4 4v-3h-2.6L5.6 8H3V6zm0 12v-2h2.6l2.5-3.2 1.3 1.6L7.4 18H3z"/></svg>Shuffle SOTYs</button>
-<div class="player" id="player" hidden role="region" aria-label="SOTY shuffle player">
+<button class="launch" id="launch" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 3l4 4-4 4V8h-2.6l-2.5 3.2-1.3-1.6L13.4 6H17V3zM3 6h4.6l8.8 11H17v-3l4 4-4 4v-3h-2.6L5.6 8H3V6zm0 12v-2h2.6l2.5-3.2 1.3 1.6L7.4 18H3z"/></svg>Brandy Media Player</button>
+<div class="player" id="player" hidden role="region" aria-label="Brandy Media Player">
   <div class="vid"><div id="ytp"></div></div>
-  <div class="info"><div class="np">Now playing</div><div class="tt" id="pl-tt">Loading…</div><div class="meta2" id="pl-meta"></div></div>
+  <div class="info"><div class="np">Brandy Media Player · now pouring</div><div class="tt" id="pl-tt">Loading…</div><div class="meta2" id="pl-meta"></div></div>
   <div class="ctl2">
     <button type="button" id="pl-pause" aria-label="Pause">Pause</button>
     <button type="button" id="pl-next" aria-label="Next random song">Next</button>
@@ -334,7 +381,7 @@ function tagHtml(s){
   const t=won.map(a=>`<span class="tag win">WINNER: ${esc(a)}${tied(a)?' (tie)':''}</span>`);
   return t.length?`<div class="tags">${t.join('')}</div>`:'';
 }
-const ORDER=['Song of the Year','Runner-up','Biggest Guitar Jackoff in the Sky','Biggest joke pick','Best joke pick','Worst joke pick','Bravest','Most challenging','Most surprising','This song sucks!','Most ineligible','Damn I miss you Chester'];
+const ORDER=['SOTY of the Year','Runner-up','Biggest Guitar Jackoff in the Sky','Biggest joke pick','Best joke pick','Worst joke pick','Bravest','Most challenging','Most surprising','This song sucks!','Most ineligible','Damn I miss you Chester'];
 function songLine(y,track){
   const s=songs.find(x=>x.year==y&&x.track==track);
   const who=s&&people(s).length?people(s).join(' & '):'';
@@ -345,8 +392,8 @@ function renderAwards(){
   const voted=[...new Set(awards.map(a=>a.year))].sort().reverse();
   if(!voted.length||state.q||state.picker){box.hidden=true;return}
   if(!state.year){
-    const rows=voted.flatMap(y=>awards.filter(a=>a.year==y&&a.award=='Song of the Year').map(a=>`<div class="yr">${esc(y)}</div><div>${songLine(y,a.track)}</div><div class="sc">${esc(a.detail)}</div>`));
-    inn.innerHTML=`<h2>Songs of the Year</h2><p class="sub">Winners by average rating. Pick a year above for every award.</p><div class="hof">${rows.join('')}</div>`;
+    const rows=voted.flatMap(y=>awards.filter(a=>a.year==y&&a.award=='SOTY of the Year').map(a=>`<div class="yr">${esc(y)}</div><div>${songLine(y,a.track)}</div><div class="sc">${esc(a.detail)}</div>`));
+    inn.innerHTML=`<h2>SOTY of the Year winners</h2><p class="sub">Highest average rating each year. Pick a year above for every award.</p><div class="hof">${rows.join('')}</div>`;
     box.hidden=false;return;
   }
   const ya=awards.filter(a=>a.year==state.year);
@@ -357,11 +404,11 @@ function renderAwards(){
   const html=groups.map(n=>{
     const g=ya.filter(a=>a.award==n);
     const label=n=='Runner-up'?'Runners-up':n;
-    const tie=g.length>1&&n!='Runner-up'?`<span class="co">${n=='Song of the Year'?'co-winners':g.length+'-way tie'}</span>`:'';
+    const tie=g.length>1&&n!='Runner-up'?`<span class="co">${n=='SOTY of the Year'?'co-winners':g.length+'-way tie'}</span>`:'';
     const rows=!g[0].track?`<div class="wr"><div class="w">${esc(g[0].detail)}</div></div>`:
       g.map((a,i)=>{const [v,u]=stat(a.detail);const show=n=='Runner-up'||i==0;
         return `<div class="wr"><div class="w">${songLine(a.year,a.track)}</div><div class="d">${show&&v?`${esc(v)}<small>${esc(u)}</small>`:''}</div></div>`;}).join('');
-    return `<div class="award big${n=='Song of the Year'?' first':''}"><div class="k">${esc(label)}${tie}</div>${rows}</div>`;
+    return `<div class="award big${n=='SOTY of the Year'?' first':''}"><div class="k">${esc(label)}${tie}</div>${rows}</div>`;
   }).join('');
   inn.innerHTML=`<h2>${esc(state.year)} awards</h2><p class="sub">From the anonymous vote: totals only. Ties are shown as co-winners.</p><div class="awgrid">${html}</div>`;
   box.hidden=false;
@@ -384,14 +431,14 @@ function awardsPage(){
   const years=[...yrs].sort().reverse();
   $('cats').innerHTML=cats.map(n=>{
     const chester=!awards.find(a=>a.award==n).track;
-    const head=chester?'<tr><th>Year</th><th>Answer</th></tr>':`<tr><th>Year</th><th>Winner</th><th>Artist</th><th>Picked by</th><th style="text-align:right">Result</th>${n=='Song of the Year'?'<th>Runners-up</th>':''}</tr>`;
+    const head=chester?'<tr><th>Year</th><th>Answer</th></tr>':`<tr><th>Year</th><th>Winner</th><th>Artist</th><th>Picked by</th><th style="text-align:right">Result</th>${n=='SOTY of the Year'?'<th>Runners-up</th>':''}</tr>`;
     const body=years.flatMap(y=>{const g=awards.filter(a=>a.year==y&&a.award==n);
       if(!g.length)return [];
       if(chester)return [`<tr><td class="y">${esc(y)}</td><td>${esc(g[0].detail)}</td></tr>`];
-      const ru=n=='Song of the Year'?awards.filter(a=>a.year==y&&a.award=='Runner-up').map(a=>`${esc(a.track)} (${esc(a.detail.replace(' average',''))})`).join(', '):null;
+      const ru=n=='SOTY of the Year'?awards.filter(a=>a.year==y&&a.award=='Runner-up').map(a=>`${esc(a.track)} (${esc(a.detail.replace(' average',''))})`).join(', '):null;
       return g.map((a,i)=>{const s=song(a);return `<tr><td class="y">${esc(y)}</td><td class="t"><button class="link" type="button" data-q="${esc(a.track)}" data-y="${esc(y)}">${esc(a.track)}</button>${g.length>1?' <span class="note">(tie)</span>':''}</td><td>${esc(s?s.artist:'')}</td><td>${esc(s?people(s).join(' & '):'')}</td><td class="res">${esc(a.detail)}</td>${ru!==null?`<td class="ru">${i==0?ru:''}</td>`:''}</tr>`});
     }).join('');
-    return `<div class="cat"><h3>${esc(n)}</h3><table class="stack${n=='Song of the Year'?' soty':''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+    return `<div class="cat"><h3>${esc(n)}</h3><table class="stack${n=='SOTY of the Year'?' soty':''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
   }).join('');
 }
 function route(){
@@ -408,7 +455,7 @@ $('awpage').addEventListener('click',e=>{const b=e.target.closest('.link');if(!b
 const PL={yt:null,ready:false,pool:'all',queue:[],cur:null,paused:false,bad:new Set()};
 function poolSongs(){
   const v=PL.pool;let list=songs.filter(s=>s.youtube_id&&!PL.bad.has(s._i));
-  if(v=='winners')list=list.filter(s=>awards.some(a=>a.year==s.year&&a.track==s.track&&a.award=='Song of the Year'||a.year==s.year&&a.track==s.track&&a.award!='Runner-up'&&a.track));
+  if(v=='winners')list=list.filter(s=>awards.some(a=>a.year==s.year&&a.track==s.track&&a.award=='SOTY of the Year'||a.year==s.year&&a.track==s.track&&a.award!='Runner-up'&&a.track));
   else if(v!='all')list=list.filter(s=>s.year==v);
   return list;
 }
@@ -486,7 +533,7 @@ get('banner.json',1).then(t=>{
     const now=Date.now(),late=now>end,ms=Math.abs(end-now),t=Math.floor(ms/1000);
     const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),sec=t%60;
     box.classList.toggle('late',late&&!all);box.classList.toggle('done',!!all);
-    $('al-hl').textContent=all?`All ${b.year||''} picks are in`:late?'Your picks are overdue':`Submit your ${b.year||''} picks`;
+    $('al-hl').textContent=all?`All ${b.year||''} SOTYs are in. Pour one.`:late?'Your picks are overdue':`Submit your ${b.year||''} SOTYs`;
     const parts=(d?[[d,d==1?'day':'days']]:[]).concat([[pad(h),'hours'],[pad(m),'min'],[pad(sec),'sec']]);
     $('al-clock').innerHTML=all?'':(late?'<span>+<small>&nbsp;</small></span>':'')+parts.map(([v,l])=>`<span>${v}<small>${l}${late&&l=='sec'?' late':''}</small></span>`).join('');
     $('al-due').textContent=all?'Thanks, everyone.':late?`Picks were due ${b.deadline_label||new Date(end).toLocaleString()}. ${out} of ${names.length} still missing.`:`Due ${b.deadline_label||new Date(end).toLocaleString()} · ${out} of ${names.length} still to submit`;
@@ -500,7 +547,7 @@ Promise.all([get('songs.csv'),get('votes.csv',1),get('awards.csv',1)]).then(([t,
     s.score=parseFloat(v.avg_rating);s.tags=LABS.map(l=>[l,+v[l]||0]).filter(x=>x[1]>0)}
   years=[...new Set(songs.map(s=>s.year))].sort();
   const missing=songs.filter(s=>!s.picked_by).length;
-  $('sub').textContent=`${songs.length} songs across ${years.length} years, ${years[0]}–${years[years.length-1]}, and who picked each one.`;
+  $('sub').textContent=`Every SOTY the Brandy Boys have picked: ${songs.length} songs across ${years.length} years, ${years[0]}–${years[years.length-1]}.`;
   if(missing)$('note').textContent=`${missing} picks not recorded yet`;
   shelf();chips();render();awardsPage();route();setupPlayer();
 }).catch(()=>{$('count').textContent='Couldn’t load songs.csv. Open this page from its web address (GitHub Pages), not as a file on your computer.'});

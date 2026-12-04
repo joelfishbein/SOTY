@@ -60,7 +60,7 @@ def build(year, path):
     ranked = sorted(out, key=lambda x: -x['avg_rating'])
     top = ranked[0]['avg_rating']
     for x in ranked:
-        if x['avg_rating'] == top: awards.append([year, 'Song of the Year', x['track'], f"{x['avg_rating']:.2f} average"])
+        if x['avg_rating'] == top: awards.append([year, 'SOTY of the Year', x['track'], f"{x['avg_rating']:.2f} average"])
     for x in [x for x in ranked if x['avg_rating'] < top][:2]:
         awards.append([year, 'Runner-up', x['track'], f"{x['avg_rating']:.2f} average"])
     for l, name in LABELS:
