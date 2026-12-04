@@ -1,6 +1,7 @@
 """Turn Qualtrics SOTY vote exports into aggregate-only votes.csv and awards.csv.
 
 Usage: python scripts/build_votes.py YEAR path/to/qualtrics_export.csv [YEAR path ...]
+(Pass every voted year each run: picker_stats.csv is rebuilt from the years given.)
 Raw exports contain IP addresses and locations: never commit them. Only totals are written.
 Counting rule: only ballots that rated at least one song count (previews, blank and
 partial re-submissions are dropped), for every question.
@@ -47,6 +48,7 @@ def build(year, path):
         if not t: sys.exit(f'{year}: no song in songs.csv matches survey title {title!r}')
         return t
     out = []
+    ratings = {}  # songs.csv track -> list of individual ratings (kept in memory only)
     for i in rate:
         title = hdr[i].split(' - ')[1]
         v = [float(r[i]) for r in ballots if r[i].strip()]
@@ -54,6 +56,7 @@ def build(year, path):
         tags = collections.Counter(LABEL_ALIASES.get(t.strip(), t.strip()) for r in ballots for t in r[li].split(',') if t.strip())
         unknown = set(tags) - {l for l, _ in LABELS}
         if unknown: sys.exit(f'{year}: unknown label(s) {unknown}; add them to LABELS/LABEL_ALIASES')
+        ratings[match(title)] = v
         out.append({'year': year, 'track': match(title), 'avg_rating': round(statistics.mean(v), 2),
                     'n_ratings': len(v), **{l: tags[l] for l, _ in LABELS}})
     awards = []
@@ -76,7 +79,7 @@ def build(year, path):
     if chest:
         c = collections.Counter(r[chest[0]] for r in ballots if r[chest[0]].strip())
         awards.append([year, 'Damn I miss you Chester', '', ', '.join(f'{k}: {n}' for k, n in c.most_common())])
-    return out, awards, len(ballots)
+    return out, awards, len(ballots), ratings
 
 def merge(fname, fields, new, years):
     p = os.path.join(here, '..', fname)
@@ -86,11 +89,30 @@ def merge(fname, fields, new, years):
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
         w.writerows(sorted(old + new, key=lambda r: r['year']))
 
+def picker_stats(all_ratings):
+    """Mean and quartiles of every individual rating each picker's songs received."""
+    rows = []
+    for yr in sorted({y for y, _ in all_ratings}) + ['all']:
+        by = collections.defaultdict(list); nsongs = collections.Counter()
+        for (y, track), v in all_ratings.items():
+            if yr != 'all' and y != yr: continue
+            song = next(s for s in songs if s['year'] == y and s['track'] == track)
+            for p in [x.strip() for x in song['picked_by'].split(',') if x.strip() and x.strip() != 'Everyone']:
+                by[p] += v; nsongs[p] += 1
+        for p, v in by.items():
+            q1, med, q3 = statistics.quantiles(v, n=4, method='inclusive')
+            rows.append({'year': yr, 'picker': p, 'n_songs': nsongs[p], 'n_ratings': len(v), 'mean': round(statistics.mean(v), 2),
+                         'q1': round(q1, 2), 'median': round(med, 2), 'q3': round(q3, 2), 'min': min(v), 'max': max(v)})
+    with open(os.path.join(here, '..', 'picker_stats.csv'), 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+
 args = sys.argv[1:]
-V, A, years = [], [], set()
+V, A, years, R = [], [], set(), {}
 for year, path in zip(args[::2], args[1::2]):
-    v, a, n = build(year, path); V += v; years.add(year)
+    v, a, n, r = build(year, path); V += v; years.add(year)
+    R.update({(year, t): x for t, x in r.items()})
     A += [dict(zip(['year', 'award', 'track', 'detail'], x)) for x in a]
     print(f'{year}: {n} ballots, {len(v)} songs, {len(a)} award rows')
 merge('votes.csv', ['year', 'track', 'avg_rating', 'n_ratings'] + [l for l, _ in LABELS], V, years)
 merge('awards.csv', ['year', 'award', 'track', 'detail'], A, years)
+picker_stats(R)  # pass every voted year's export each run, or this file will only cover the years given

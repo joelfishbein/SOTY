@@ -232,6 +232,22 @@ th.r button{text-align:right}
 .snif::after{content:"";position:absolute;left:.22em;right:.22em;bottom:0;height:.11em;border-radius:.1em;background:currentColor}
 .award.big .d .snif{color:var(--ink);margin-right:.18em}
 </style>
+<style>
+/* Song credits drawer */
+td.go .cr{all:unset;cursor:pointer;font-weight:700;color:var(--mute);margin-right:10px;font-size:14px}
+td.go .cr:hover,td.go .cr[aria-expanded=true]{color:var(--ink);text-decoration:underline}
+td.go .cr:focus-visible{outline:3px solid var(--hi)}
+tr.credrow td{background:var(--row);padding:0 10px 18px;border-bottom:1px solid var(--line)}
+.credits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px 28px;padding-top:14px;margin:0}
+.credits dt{font-size:13px;color:var(--mute);font-weight:600}
+.credits dd{margin:2px 0 0;font-size:15px}
+.credits .wide{grid-column:1/-1}
+.credits .mus dd span{display:inline-block;margin-right:16px}
+.credits .mus dd b{font-weight:600;color:var(--mute);font-size:13px}
+.credits .src{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.credits .src a{color:inherit}
+@media(max-width:600px){tr.credrow{display:block}tr.credrow td{display:block;padding-inline-start:0!important}tr.credrow td::before{display:none}}
+</style>
 <section class="band aw" id="aw" hidden><div class="wrap" id="awin"></div></section>
 
 <main class="band list">
@@ -251,6 +267,31 @@ th.r button{text-align:right}
   </div>
 </main>
 <style>
+.bx{border-top:2px solid var(--ink);position:relative}
+.bxr{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) minmax(150px,200px);gap:0 20px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);cursor:default}
+.bxr:hover{background:var(--row)}
+.bxr .nm{font:800 22px/1.1 Archivo,sans-serif;font-stretch:78%}
+.bxr .nm small{display:block;font:500 13px "Instrument Sans",sans-serif;color:var(--mute)}
+.trk{position:relative;height:30px}
+.trk .g{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.trk .wh{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--mute);opacity:.7}
+.trk .box{position:absolute;top:5px;bottom:5px;border-radius:4px;background:var(--cob);min-width:4px}
+.trk .med{position:absolute;top:5px;bottom:5px;width:2px;margin-left:-1px;background:#fff}
+.trk .mn{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.bxr .nums{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bxr .nums b{color:var(--ink);font-size:17px}
+.axis{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) minmax(150px,200px);gap:0 20px;margin-top:6px}
+.axis .tk{position:relative;height:18px;font-size:12px;color:var(--mute)}
+.axis .tk span{position:absolute;transform:translateX(-50%)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 10px;font-size:13px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block}
+.k-box{width:22px;height:12px;border-radius:3px;background:var(--cob)}
+.k-line{width:22px;height:2px;background:var(--mute)}
+.k-dot{width:11px;height:11px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 1.5px var(--ink)}
+.k-med{width:3px;height:14px;background:var(--cob);box-shadow:inset 0 0 0 1px #fff}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:240px}
+@media(max-width:600px){.bxr{grid-template-columns:72px minmax(0,1fr);padding:8px 12px 8px 0}.axis{padding-right:12px}.bxr .nums{grid-column:1/-1}.axis{grid-template-columns:72px minmax(0,1fr)}.axis>div:last-child{display:none}}
 #awpage h2{font:800 clamp(28px,4vw,40px)/1.05 Archivo,sans-serif;font-stretch:75%;margin:0 0 6px}
 #awpage .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
 #awpage section+section{margin-top:clamp(36px,5vw,64px)}
@@ -277,6 +318,12 @@ th.r button{text-align:right}
 </style>
 <div class="band" id="awpage"><div class="wrap">
   <section><h2>Trophy case</h2><p class="sub">Awards won by each picker, every year with a vote. Co-wins count, and a double pick counts for both people.</p><div class="case" id="case"></div></section>
+  <section><h2>How each Brandy Boy's picks rate</h2><p class="sub">Every individual 0–10 rating each person's picks received in the anonymous vote. Higher is better.</p>
+    <div class="chips" id="ps-years" role="group" aria-label="Year"></div>
+    <div class="key" aria-hidden="true"><span><i class="k-box"></i>Middle half of ratings (IQR)</span><span><i class="k-line"></i>Full range</span><span><i class="k-dot"></i>Mean</span><span><i class="k-med"></i>Median</span></div>
+    <div class="bx" id="ps"></div>
+    <div class="tip" id="ps-tip" hidden></div>
+  </section>
   <section><h2>Every award, year by year</h2><p class="sub">Totals from the anonymous vote. Ties are listed as co-winners.</p><div id="cats"></div></section>
 </div></div>
 
@@ -329,7 +376,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const COLORS=['#ffcf1f','#ff6b4a','#6fc3ff','#ff8fc7','#b89cff','#ffffff','#ffa53d','#9fe7ff','#ffd8a8'];
-let songs=[],years=[],awards=[],state={q:'',year:null,picker:null,sort:'year',dir:-1};
+let songs=[],years=[],awards=[],credits={},state={q:'',year:null,picker:null,sort:'year',dir:-1,open:null};
 
 function parseCSV(t){
   const out=[];let row=[],f='',q=false;
@@ -374,7 +421,7 @@ function render(){
     const ps=people(s);
     const who=ps.length?ps.map(p=>`<button class="link" type="button" data-p="${esc(p)}">${hl(p,rawTerms)}</button>`).join(' &amp; '):'<span class="none">Not recorded</span>';
     const yt=s.youtube_id?'https://www.youtube.com/watch?v='+encodeURIComponent(s.youtube_id):'https://www.youtube.com/results?search_query='+encodeURIComponent(s.track+' '+s.artist);
-    return `<tr><td class="y">${esc(s.year)}</td><td class="t">${hl(s.track,rawTerms)}${s.notes?`<span class="note">${esc(s.notes)}</span>`:''}${tagHtml(s)}</td><td>${s.artist?`<button class="link" type="button" data-a="${esc(s.artist)}">${hl(s.artist,rawTerms)}</button>`:'<span class="none">Unknown</span>'}</td><td>${who}</td><td class="sc">${s.score!=null?`<span title="${s.score.toFixed(2)} out of 10">${snif(s.score)}${s.score.toFixed(1)}</span>`:''}</td><td class="go">${s.youtube_id?`<button class="play" type="button" data-i="${s._i}">Play</button>`:''}<a href="${yt}" target="_blank" rel="noopener">YouTube</a></td></tr>`;
+    return `<tr><td class="y">${esc(s.year)}</td><td class="t">${hl(s.track,rawTerms)}${s.notes?`<span class="note">${esc(s.notes)}</span>`:''}${tagHtml(s)}</td><td>${s.artist?`<button class="link" type="button" data-a="${esc(s.artist)}">${hl(s.artist,rawTerms)}</button>`:'<span class="none">Unknown</span>'}</td><td>${who}</td><td class="sc">${s.score!=null?`<span title="${s.score.toFixed(2)} out of 10">${snif(s.score)}${s.score.toFixed(1)}</span>`:''}</td><td class="go"><button class="cr" type="button" data-c="${s._i}" aria-expanded="${state.open===s._i}">Credits</button>${s.youtube_id?`<button class="play" type="button" data-i="${s._i}">Play</button>`:''}<a href="${yt}" target="_blank" rel="noopener">YouTube</a></td></tr>${state.open===s._i?credRow(s):''}`;
   }).join('');
   $('empty').hidden=list.length>0;$('tbl').hidden=list.length==0;
   const bits=[state.year&&`from ${state.year}`,state.picker&&`picked by ${state.picker}`].filter(Boolean).join(', ');
@@ -385,6 +432,32 @@ function render(){
   renderAwards();
 }
 const snif=v=>`<span class="snif" aria-hidden="true"><b><i style="height:${Math.max(0,Math.min(100,v*10)).toFixed(0)}%"></i></b></span>`;
+function credRow(s){
+  const c=credits[s.year+'|'+s.track];
+  const L=a=>a.map(esc).join(', ');
+  const mbSearch='https://musicbrainz.org/search?type=recording&query='+encodeURIComponent(s.track+' '+s.artist);
+  if(!c)return `<tr class="credrow"><td colspan="6"><dl class="credits"><div class="wide"><dt>Credits</dt><dd>No credits found for this one yet.</dd></div><div class="src"><a href="${mbSearch}" target="_blank" rel="noopener">Search MusicBrainz</a></div></dl></td></tr>`;
+  const items=[];const it=(k,v,cls='')=>{if(v)items.push(`<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`)};
+  it('Performed by',esc(c.credit||s.artist));
+  const w=c.writers||{};const wr=[...new Set([...(w.writer||[]),...(w.composer||[])])];
+  it(w.lyricist&&w.lyricist.length&&wr.length?'Music by':'Written by',L(wr));
+  if(w.lyricist&&w.lyricist.length)it('Lyrics by',L(w.lyricist));
+  const r=c.roles||{},ar=c.albumRoles||{};
+  const pick=k=>r[k]&&r[k].length?L(r[k]):(ar[k]&&ar[k].length?L(ar[k])+' <span style="color:var(--mute);font-size:13px">(album)</span>':'');
+  it('Produced by',pick('producer'));
+  it('Mixed by',pick('mixing'));
+  it('Recorded by',pick('recording engineer')||pick('engineer'));
+  it('Mastered by',pick('mastering'));
+  for(const k of ['arranger','programming','remixer','conductor'])if(r[k])it(k[0].toUpperCase()+k.slice(1),L(r[k]));
+  const skip=new Set(['producer','mixing','recording engineer','engineer','mastering','arranger','programming','remixer','conductor','performer','performing orchestra','misc']);
+  const mus=Object.keys(r).filter(k=>!skip.has(k)).map(k=>`<span><b>${esc(k)}</b> ${L(r[k])}</span>`);
+  if(mus.length)it('Musicians',mus.join(''),'wide mus');
+  const alb=c.album?`${esc(c.album)}${c.albumType&&c.albumType!='Album'?' ('+esc(c.albumType.toLowerCase())+')':''}${c.albumDate?', '+esc(c.albumDate.slice(0,4)):''}`:'';
+  it('Released on',alb);
+  it('Label',L(c.label||[]));
+  if(c.released)it('First released',esc(c.released));
+  return `<tr class="credrow"><td colspan="6"><dl class="credits">${items.join('')}<div class="src">Credits from <a href="https://musicbrainz.org/recording/${encodeURIComponent(c.mb)}" target="_blank" rel="noopener">MusicBrainz</a>, where anyone can add missing ones.</div></dl></td></tr>`;
+}
 function tagHtml(s){
   const won=awards.filter(a=>a.year==s.year&&a.track==s.track&&a.award!='Runner-up').map(a=>a.award);
   const tied=a=>awards.filter(x=>x.year==s.year&&x.award==a).length>1;
@@ -451,6 +524,26 @@ function awardsPage(){
     return `<div class="cat"><h3>${esc(n)}</h3><table class="stack${n=='SOTY of the Year'?' soty':''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
   }).join('');
 }
+let psYear='all',PS=[];
+function pickerStats(){
+  const ys=[...new Set(PS.map(r=>r.year))].filter(y=>y!='all').sort();
+  if(!PS.length){$('ps').closest('section').hidden=true;return}
+  $('ps-years').innerHTML=['all',...ys].map(y=>`<button class="chip" type="button" data-psy="${esc(y)}" aria-pressed="${psYear==y}">${y=='all'?'All years':esc(y)}</button>`).join('');
+  const rows=PS.filter(r=>r.year==psYear).map(r=>({...r,mean:+r.mean,q1:+r.q1,q3:+r.q3,median:+r.median,min:+r.min,max:+r.max})).sort((a,b)=>b.mean-a.mean);
+  const x=v=>`${(v*10).toFixed(2)}%`;
+  const grid=[0,2,4,6,8,10].map(v=>`<span class="g" style="left:${x(v)}"></span>`).join('');
+  $('ps').innerHTML=rows.map(r=>`<div class="bxr" data-p="${esc(r.picker)}"><div class="nm">${esc(r.picker)}<small>${r.n_songs} song${r.n_songs==1?'':'s'}, ${r.n_ratings} ratings</small></div>
+    <div class="trk">${grid}<span class="wh" style="left:${x(r.min)};width:calc(${x(r.max-r.min)})"></span><span class="box" style="left:${x(r.q1)};width:calc(${x(r.q3-r.q1)})"></span><span class="med" style="left:${x(r.median)}"></span><span class="mn" style="left:${x(r.mean)}"></span></div>
+    <div class="nums">mean <b>${r.mean.toFixed(2)}</b> · IQR ${r.q1.toFixed(1)}–${r.q3.toFixed(1)}</div></div>`).join('')+
+    `<div class="axis"><div></div><div class="tk">${[0,2,4,6,8,10].map(v=>`<span style="left:${x(v)}">${v}</span>`).join('')}</div><div></div></div>`;
+}
+$('ps-years').addEventListener('click',e=>{const b=e.target.closest('[data-psy]');if(!b)return;psYear=b.dataset.psy;pickerStats()});
+$('ps').addEventListener('mousemove',e=>{const row=e.target.closest('.bxr');const tip=$('ps-tip');if(!row){tip.hidden=true;return}
+  const r=PS.find(z=>z.year==psYear&&z.picker==row.dataset.p);if(!r)return;
+  tip.innerHTML=`<b>${esc(r.picker)}</b>${psYear=='all'?'':' · '+esc(psYear)}<br>Mean ${(+r.mean).toFixed(2)} · median ${(+r.median).toFixed(1)}<br>IQR ${(+r.q1).toFixed(1)}–${(+r.q3).toFixed(1)} · range ${esc(r.min)}–${esc(r.max)}<br>${esc(r.n_ratings)} ratings across ${esc(r.n_songs)} songs`;
+  const box=$('ps').getBoundingClientRect();tip.hidden=false;
+  tip.style.left=Math.min(e.clientX-box.left+14,box.width-250)+'px';tip.style.top=(e.clientY-box.top+$('ps').offsetTop+14)+'px'});
+$('ps').addEventListener('mouseleave',()=>{$('ps-tip').hidden=true});
 function route(){
   const aw=location.hash=='#awards';
   document.body.classList.toggle('awards-view',aw);
@@ -513,6 +606,7 @@ $('pl-close').addEventListener('click',closePlayer);
 $('pl-pause').addEventListener('click',()=>{if(!PL.ready)return;if(PL.paused){PL.yt.playVideo()}else{PL.yt.pauseVideo()}});
 $('pl-pool').addEventListener('change',e=>{PL.pool=e.target.value;refill();next()});
 $('pl-tt').addEventListener('click',e=>{const b=e.target.closest('.link');if(!b)return;state.q=b.dataset.q;$('q').value=b.dataset.q;state.year=b.dataset.y;state.picker=null;location.hash='songs';render();window.scrollTo(0,0)});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.cr');if(!b)return;const i=+b.dataset.c;state.open=state.open===i?null:i;render();const nb=document.querySelector(`.cr[data-c="${i}"]`);if(nb)nb.focus({preventScroll:true})});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;e.stopPropagation();openPlayer(+b.dataset.i)});
 
 function reset(){state.q='';state.year=null;state.picker=null;$('q').value='';render();$('q').focus()}
@@ -550,7 +644,9 @@ get('banner.json',1).then(t=>{
   };
   tick();if(!all){const timer=setInterval(tick,1000)}
 });
-Promise.all([get('songs.csv'),get('votes.csv',1),get('awards.csv',1)]).then(([t,vt,at])=>{
+Promise.all([get('songs.csv'),get('votes.csv',1),get('awards.csv',1),get('credits.json',1),get('picker_stats.csv',1)]).then(([t,vt,at,ct,pt])=>{
+  PS=pt?parseCSV(pt):[];
+  try{credits=ct?JSON.parse(ct):{}}catch(e){credits={}}
   songs=parseCSV(t).map((s,i)=>({...s,_i:i}));
   const votes=vt?parseCSV(vt):[];awards=at?parseCSV(at):[];
   for(const v of votes){const s=songs.find(x=>x.year==v.year&&x.track==v.track);if(!s)continue;
@@ -559,7 +655,7 @@ Promise.all([get('songs.csv'),get('votes.csv',1),get('awards.csv',1)]).then(([t,
   const missing=songs.filter(s=>!s.picked_by).length;
   $('sub').textContent=`Every SOTY the Brandy Boys have picked: ${songs.length} songs across ${years.length} years, ${years[0]}–${years[years.length-1]}.`;
   if(missing)$('note').textContent=`${missing} picks not recorded yet`;
-  shelf();chips();render();awardsPage();route();setupPlayer();
+  shelf();chips();render();awardsPage();pickerStats();route();setupPlayer();
 }).catch(()=>{$('count').textContent='Couldn’t load songs.csv. Open this page from its web address (GitHub Pages), not as a file on your computer.'});
 }
 </script>
