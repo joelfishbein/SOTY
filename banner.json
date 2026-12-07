@@ -30,15 +30,15 @@
   ],
   "shame_for": {
     "Tim": [
-      "Mac is the tallest Brandy Boy with the shortest list of picks.",
-      "Mac, this is your heel turn and nobody asked for it.",
-      "The ref is counting, Mac. 1… 2… still no picks.",
-      "Mac cut a 10-minute promo about his picks. Zero picks were submitted.",
-      "Somebody tag Mac in. He's been on the apron since Thursday.",
-      "Mac's picks are kayfabe. Nobody's ever actually seen them.",
-      "Blonde ambition, Mac. Look into it.",
-      "Mac, the Royal Rumble has 30 entrants and they all got in on time.",
-      "Mac can see the whole playlist from up there and still can't find five songs."
+      "{name} is the tallest Brandy Boy with the shortest list of picks.",
+      "{name}, this is your heel turn and nobody asked for it.",
+      "The ref is counting, {name}. 1… 2… still no picks.",
+      "{name} cut a 10-minute promo about his picks. Zero picks were submitted.",
+      "Somebody tag {name} in. He's been on the apron since Thursday.",
+      "{name}'s picks are kayfabe. Nobody's ever actually seen them.",
+      "Blonde ambition, {name}. Look into it.",
+      "{name}, the Royal Rumble has 30 entrants and they all got in on time.",
+      "{name} can see the whole playlist from up there and still can't find five songs."
     ],
     "Sam": [
       "Sam, the baby submitted before you did.",
@@ -63,6 +63,11 @@
     ]
   },
   "nicknames": {
-    "Tim": "Mac"
+    "Tim": [
+      "Mac",
+      "TL",
+      "Tim",
+      "Timo"
+    ]
   }
 }
