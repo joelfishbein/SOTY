@@ -27,5 +27,39 @@
     "{name}, the playlist has a {name}-shaped hole in it.",
     "We're not mad, {name}. We're just pouring another glass.",
     "{name} is in the studio. The studio is his couch."
-  ]
+  ],
+  "shame_for": {
+    "Tim": [
+      "Mac is the tallest Brandy Boy with the shortest list of picks.",
+      "Mac, this is your heel turn and nobody asked for it.",
+      "The ref is counting, Mac. 1… 2… still no picks.",
+      "Mac cut a 10-minute promo about his picks. Zero picks were submitted.",
+      "Somebody tag Mac in. He's been on the apron since Thursday.",
+      "Mac's picks are kayfabe. Nobody's ever actually seen them.",
+      "Blonde ambition, Mac. Look into it.",
+      "Mac, the Royal Rumble has 30 entrants and they all got in on time.",
+      "Mac can see the whole playlist from up there and still can't find five songs."
+    ],
+    "Sam": [
+      "Sam, the baby submitted before you did.",
+      "Sam is writing a poem about his picks. It's 40 stanzas. No songs yet.",
+      "Sam, we know you're up at 3am anyway. Picks.",
+      "Sam's picks are stuck in the drafts folder with the haiku about diapers.",
+      "Congratulations on the baby, Sam. Now do the other thing that's due.",
+      "Sam, 'Rock-a-bye Baby' is not eligible. We checked.",
+      "Sam's lullaby rotation does not count as five songs.",
+      "Do not go gentle into that good night, Sam. Go submit."
+    ],
+    "Evan": [
+      "Evan won't submit picks that haven't been decanted for 48 hours.",
+      "Evan finds brandy a little pedestrian, but he could still send five songs.",
+      "Evan's picks are still in peer review.",
+      "Evan, a sample size of zero is not significant.",
+      "Evan has organized a union for his picks. They are on strike.",
+      "Solidarity forever, Evan. Deadlines also forever.",
+      "Evan is picketing the deadline. Management is not negotiating.",
+      "Evan has classified 400 species and zero songs this year.",
+      "Evan's picks have notes of oak, leather and procrastination."
+    ]
+  }
 }

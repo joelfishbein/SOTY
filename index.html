@@ -662,8 +662,8 @@ get('banner.json',1).then(t=>{
   };
   tick();if(!all){const timer=setInterval(tick,1000)}
   const lines=(b.shame||[]).filter(Boolean),slackers=names.filter(n=>!b.pickers[n]);
-  if(!all&&lines.length&&slackers.length){
-    const deck=[];for(const n of slackers)for(const l of lines)deck.push(l.split('{name}').join(n));
+  if(!all&&slackers.length&&(lines.length||slackers.some(n=>(b.shame_for||{})[n]))){
+    const deck=[];const own=b.shame_for||{};for(const n of slackers){for(const l of lines)deck.push(l.split('{name}').join(n));for(const l of own[n]||[])deck.push(l.split('{name}').join(n))}
     for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
     let k=0;const el=$('al-shame');const show=()=>{el.textContent=deck[k++%deck.length]};show();
     const shameTimer=setInterval(()=>{el.classList.add('fade');setTimeout(()=>{show();el.classList.remove('fade')},380)},6000);
