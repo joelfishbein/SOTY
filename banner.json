@@ -5,9 +5,27 @@
   "pickers": {
     "Joel": true,
     "Joe": true,
-    "Ethan": false,
+    "Ethan": true,
     "Tim": false,
     "Sam": false,
     "Evan": false
-  }
+  },
+  "shame": [
+    "{name}, the brandy is poured. Your picks are not.",
+    "{name} is still \"narrowing it down\" from 40 songs.",
+    "Somewhere a snifter sits empty because of {name}.",
+    "{name} has listened to more podcasts than new music this year.",
+    "Breaking: {name} still thinks it's November.",
+    "{name}'s picks are aging like a fine brandy. Unfortunately, so are we.",
+    "The Brandy Boys would like to formally remind {name} that five is not a large number.",
+    "{name}, Spotify Wrapped already did the hard part.",
+    "Reports suggest {name} is waiting for one more album to drop. It won't.",
+    "{name}: picks overdue, excuses on time.",
+    "Even the Dum Surfer got his picks in before {name}.",
+    "{name} is the reason this banner is still flashing.",
+    "If {name} were a song, it would be a 9-minute intro with no drop.",
+    "{name}, the playlist has a {name}-shaped hole in it.",
+    "We're not mad, {name}. We're just pouring another glass.",
+    "{name} is in the studio. The studio is his couch."
+  ]
 }

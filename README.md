@@ -8,7 +8,7 @@ A searchable list of every SOTY pick since 2017.
 
 ## The picks-due banner
 
-`banner.json` drives the flashing banner at the top: the deadline, and who has submitted. When someone submits, change their `false` to `true` and commit. When everyone is `true` the banner turns green and stops flashing. To remove the banner entirely, delete `banner.json`.
+`banner.json` drives the flashing banner at the top: the deadline, and who has submitted. When someone submits, change their `false` to `true` and commit. When everyone is `true` the banner turns green and stops flashing. The `shame` list holds the rotating messages for whoever hasn't submitted (`{name}` is replaced with their name); add or delete lines freely. To remove the banner entirely, delete `banner.json`.
 
 ## Adding a year's vote results
 

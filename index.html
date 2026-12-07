@@ -61,6 +61,9 @@ button,input{font:inherit;color:inherit}
 @keyframes fill{0%,18%{transform:scaleY(.08)}75%,100%{transform:scaleY(.62)}}
 @media(min-width:900px){.alarm{padding-inline:210px}}
 @media(max-width:899px){.pour{display:none}}
+.alarm .shame{min-height:1.4em;margin:14px auto 0;max-width:46ch;font:800 clamp(18px,2.4vw,24px)/1.25 Archivo,sans-serif;font-stretch:85%;background:#111;color:#fff;display:inline-block;padding:8px 16px;border-radius:10px;transition:opacity .35s}
+.alarm .shame:empty{display:none}
+.alarm .shame.fade{opacity:0}
 .alarm.done{animation:none;background:#0a9d3a;color:#fff}.alarm.done::before,.alarm.done::after{display:none}
 .alarm.done .p{border-color:#fff}
 </style>
@@ -105,6 +108,7 @@ button,input{font:inherit;color:inherit}
   <div class="clock" id="al-clock" aria-live="off"></div>
   <div class="due" id="al-due"></div>
   <div class="who" id="al-who"></div>
+  <div class="shame" id="al-shame" aria-live="polite"></div>
 </div>
 
 <style>
@@ -657,6 +661,13 @@ get('banner.json',1).then(t=>{
     $('al-due').textContent=all?'Thanks, everyone.':late?`Picks were due ${b.deadline_label||new Date(end).toLocaleString()}. ${out} of ${names.length} still missing.`:`Due ${b.deadline_label||new Date(end).toLocaleString()} · ${out} of ${names.length} still to submit`;
   };
   tick();if(!all){const timer=setInterval(tick,1000)}
+  const lines=(b.shame||[]).filter(Boolean),slackers=names.filter(n=>!b.pickers[n]);
+  if(!all&&lines.length&&slackers.length){
+    const deck=[];for(const n of slackers)for(const l of lines)deck.push(l.split('{name}').join(n));
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+    let k=0;const el=$('al-shame');const show=()=>{el.textContent=deck[k++%deck.length]};show();
+    const shameTimer=setInterval(()=>{el.classList.add('fade');setTimeout(()=>{show();el.classList.remove('fade')},380)},6000);
+  }
 });
 Promise.all([get('songs.csv'),get('votes.csv',1),get('awards.csv',1),get('picker_stats.csv',1)]).then(([t,vt,at,pt])=>{
   PS=pt?parseCSV(pt):[];
