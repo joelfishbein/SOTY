@@ -126,16 +126,17 @@ button,input{font:inherit;color:inherit}
 .tabs a{color:#fff;text-decoration:none;font-weight:600;padding:9px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.45);min-height:44px;display:inline-flex;align-items:center}
 .tabs a:hover{border-color:#fff}
 .tabs a[aria-current=page]{background:#fff;color:var(--cob);border-color:#fff}
-body.awards-view .shelf{display:none}
-body.awards-view .top{padding-bottom:clamp(24px,4vw,48px)}
-body.awards-view .ctl,body.awards-view #aw,body.awards-view main.list{display:none}
+body.awards-view .shelf,body.guess-view .shelf{display:none}
+body.awards-view .top,body.guess-view .top{padding-bottom:clamp(24px,4vw,48px)}
+body.awards-view .ctl,body.awards-view #aw,body.awards-view main.list,body.guess-view .ctl,body.guess-view #aw,body.guess-view main.list{display:none}
 body:not(.awards-view) #awpage{display:none}
+body:not(.guess-view) #guesspage{display:none}
 </style>
 <header class="band top">
   <div class="wrap">
     <h1>Brandy Boys SOTY</h1>
     <p id="sub">Every SOTY the Brandy Boys have picked.</p>
-    <nav class="tabs" aria-label="Views"><a href="#songs" id="tab-songs">Songs</a><a href="#awards" id="tab-awards">Awards</a></nav>
+    <nav class="tabs" aria-label="Views"><a href="#songs" id="tab-songs">Songs</a><a href="#awards" id="tab-awards">Awards</a><a href="#guess" id="tab-guess">Who Picked It?</a></nav>
     <div class="shelf scroll" id="shelf" role="group" aria-label="Filter by year"></div>
   </div>
 </header>
@@ -355,6 +356,37 @@ td.go .play:focus-visible{outline:3px solid var(--hi)}
   </div>
 </div>
 
+<style>
+#guesspage .wrap{max-width:860px}
+#guesspage{padding-bottom:110px}
+.gq{border:2px solid var(--ink);border-radius:16px;padding:clamp(20px,4vw,36px);background:var(--bg);position:relative;overflow:hidden}
+.gq::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(-45deg,var(--cob) 0 14px,var(--hi) 14px 28px)}
+.gq .lede{color:var(--mute);font-weight:600;font-size:15px;margin:6px 0 0}
+.gq .song{font:800 clamp(34px,6vw,58px)/1.02 Archivo,sans-serif;font-stretch:72%;margin:10px 0 4px;text-wrap:balance}
+.gq .by{font-size:clamp(17px,2.2vw,21px)}
+.gq .by b{color:var(--cob)}
+:root[data-theme=dark] .gq .by b{color:#f2a65a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .gq .by b{color:#f2a65a}}
+.gq .clue{margin-top:10px;font-size:14px;color:var(--mute)}
+.gq .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.gq .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:22px}
+.gq .names button{min-height:56px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);font:800 22px/1 Archivo,sans-serif;font-stretch:80%;cursor:pointer;transition:transform .12s}
+.gq .names button:hover:not(:disabled){transform:translateY(-2px);background:var(--row)}
+.gq .names button.right{background:#0a9d3a;border-color:#0a9d3a;color:#fff}
+.gq .names button.wrong{background:#e0001b;border-color:#e0001b;color:#fff}
+.gq .names button:disabled{cursor:default}
+.gq .verdict{min-height:1.6em;margin-top:16px;font:800 clamp(20px,2.6vw,26px)/1.25 Archivo,sans-serif;font-stretch:85%}
+.gq .verdict small{display:block;font:500 15px/1.5 "Instrument Sans",sans-serif;color:var(--mute);margin-top:4px}
+.gscore{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 2px 0;color:var(--mute);font-size:15px}
+.gscore b{color:var(--ink);font:800 24px/1 Archivo,sans-serif;font-stretch:80%;margin-right:4px}
+</style>
+<div class="band" id="guesspage"><div class="wrap">
+  <h2 style="font:800 clamp(28px,4vw,40px)/1.05 Archivo,sans-serif;font-stretch:75%;margin:0 0 6px">Who picked it?</h2>
+  <p class="sub" style="color:var(--mute);margin:0 0 18px">Warm up for this year's guessing. A random SOTY from the archive: name the Brandy Boy who picked it.</p>
+  <div class="gq" id="gq"></div>
+  <div class="gscore" id="gscore"></div>
+</div></div>
+
 <footer class="band"><div class="wrap">Song list lives in <code>songs.csv</code>; vote totals in <code>votes.csv</code> and <code>awards.csv</code>. Scores are each song's average 0–10 rating from that year's anonymous vote (voting started in 2023). Only totals are published.</div></footer>
 
 <script>
@@ -562,11 +594,47 @@ function pickerStats(){
   $('ps').innerHTML=rows.map((r,i)=>`<div class="rk"><div class="no">${i+1}</div><div class="nm">${esc(r.picker)}</div><div class="bar" aria-hidden="true"><i style="width:${(r.mean*10).toFixed(1)}%"></i></div><div class="v">${snif(r.mean)}${r.mean.toFixed(2)}<small>${esc(r.n_songs)} songs, ${esc(r.n_ratings)} ratings</small></div></div>`).join('');
 }
 $('ps-years').addEventListener('click',e=>{const b=e.target.closest('[data-psy]');if(!b)return;psYear=b.dataset.psy;pickerStats()});
+/* ---- Who Picked It? ---- */
+const G={deck:[],cur:null,done:false,score:0,tries:0,streak:0,best:0};
+try{const v=JSON.parse(localStorage.getItem('soty-guess-v1'));if(v){G.score=v.score||0;G.tries=v.tries||0;G.best=v.best||0}}catch(e){}
+const gSave=()=>{try{localStorage.setItem('soty-guess-v1',JSON.stringify({score:G.score,tries:G.tries,best:G.best}))}catch(e){}};
+const STREAK_LINES=['Pour yourself one.','A true Brandy Boy.','The snifter runneth over.','Absolutely uncanny.','Are you reading their texts?'];
+function gDeal(){
+  if(!G.deck.length){G.deck=songs.filter(s=>people(s).length&&!people(s).includes('Everyone')).map(s=>s._i);for(let i=G.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.deck[i],G.deck[j]]=[G.deck[j],G.deck[i]]}}
+  G.cur=songs.find(s=>s._i==G.deck.pop());G.done=false;gDraw();
+}
+function gDraw(){
+  const s=G.cur;if(!s)return;
+  const yearNames=[...new Set(songs.filter(x=>x.year==s.year).flatMap(people))].filter(n=>n!='Everyone').sort();
+  const aw=awards.filter(a=>a.year==s.year&&a.track==s.track&&a.award!='Runner-up').map(a=>a.award);
+  const clue=[s.score!=null?`Rated ${s.score.toFixed(1)} in the ${s.year} vote`:'',aw.length?'Won '+aw.join(', '):''].filter(Boolean).join(' · ');
+  $('gq').innerHTML=`<p class="lede">SOTY ${esc(s.year)}</p><div class="song">${esc(s.track)}</div><div class="by">by <b>${esc(s.artist||'unknown artist')}</b></div>
+    ${clue?`<div class="clue">${esc(clue)}</div>`:''}
+    <div class="acts">${s.youtube_id?`<button class="btn" type="button" id="g-play">Play it in the Brandy Media Player</button>`:''}<button class="btn" type="button" id="g-skip">${G.done?'Next song':'Skip'}</button></div>
+    <div class="names" role="group" aria-label="Who picked it?">${yearNames.map(n=>`<button type="button" data-g="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+    <div class="verdict" id="g-verdict" aria-live="polite"></div>`;
+  gScore();
+}
+function gScore(){$('gscore').innerHTML=`<span><b>${G.score}</b>of ${G.tries} right</span><span><b>${G.streak}</b>streak</span><span><b>${G.best}</b>best streak</span>`}
+function gGuess(n){
+  if(G.done)return;const s=G.cur,ans=people(s),ok=ans.includes(n);G.done=true;G.tries++;
+  if(ok){G.score++;G.streak++;G.best=Math.max(G.best,G.streak)}else G.streak=0;gSave();
+  document.querySelectorAll('#gq .names button').forEach(b=>{b.disabled=true;if(ans.includes(b.dataset.g))b.classList.add('right');else if(b.dataset.g==n)b.classList.add('wrong')});
+  const who=ans.join(' & ');
+  $('g-verdict').innerHTML=ok?`${G.streak>=3?esc(STREAK_LINES[Math.min(G.streak-3,STREAK_LINES.length-1)]):'Correct.'} It was ${esc(who)}.<small>${ans.length>1?'A double pick. Either name counts.':''}</small>`:`Nope. That was ${esc(who)}'s pick.<small>${G.streak===0&&G.tries>1?'Streak reset. The brandy is unimpressed.':''}</small>`;
+  $('g-skip').textContent='Next song';$('g-skip').focus();gScore();
+}
+$('gq').addEventListener('click',e=>{
+  const b=e.target.closest('[data-g]');if(b){gGuess(b.dataset.g);return}
+  if(e.target.closest('#g-skip')){if(!G.done){G.streak=0}gDeal();return}
+  if(e.target.closest('#g-play')&&G.cur)openPlayer(G.cur._i);
+});
+
 function route(){
-  const aw=location.hash=='#awards';
-  document.body.classList.toggle('awards-view',aw);
-  $('tab-awards').toggleAttribute('aria-current',aw);$('tab-songs').toggleAttribute('aria-current',!aw);
-  if(aw)$('tab-awards').setAttribute('aria-current','page');else $('tab-songs').setAttribute('aria-current','page');
+  const h=location.hash,aw=h=='#awards',gs=h=='#guess';
+  document.body.classList.toggle('awards-view',aw);document.body.classList.toggle('guess-view',gs);
+  for(const [id,on] of [['tab-songs',!aw&&!gs],['tab-awards',aw],['tab-guess',gs]]){if(on)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+  if(gs&&!G.cur&&songs.length)gDeal();
 }
 window.addEventListener('hashchange',route);
 $('awpage').addEventListener('click',e=>{const b=e.target.closest('.link');if(!b)return;
