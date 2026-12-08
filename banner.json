@@ -7,7 +7,7 @@
     "Joe": true,
     "Ethan": true,
     "Tim": false,
-    "Sam": false,
+    "Sam": true,
     "Evan": false
   },
   "shame": [
