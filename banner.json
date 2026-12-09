@@ -8,7 +8,7 @@
     "Ethan": true,
     "Tim": false,
     "Sam": true,
-    "Evan": false
+    "Evan": true
   },
   "shame": [
     "{name}, the brandy is poured. Your picks are not.",
